@@ -550,8 +550,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
             var symbols = SymbolService.ExtractSymbols(source.AsSpan(), parsed.Root, relativePath, kindMask);
             foreach (var symbol in symbols)
             {
-                if (string.Equals(symbol.QualifiedName, name, StringComparison.Ordinal) ||
-                    string.Equals(symbol.Name, name, StringComparison.Ordinal))
+                if (SymbolService.MatchesName(symbol, name))
                 {
                     return symbol;
                 }
@@ -559,8 +558,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
 
             foreach (var symbol in symbols)
             {
-                if (string.Equals(symbol.QualifiedName, name, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(symbol.Name, name, StringComparison.OrdinalIgnoreCase))
+                if (SymbolService.MatchesName(symbol, name, ignoreCase: true))
                 {
                     return symbol;
                 }

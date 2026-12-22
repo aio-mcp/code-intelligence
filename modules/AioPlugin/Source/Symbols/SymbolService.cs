@@ -222,7 +222,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
             SymbolInfo? selected = null;
             foreach (var symbol in symbols)
             {
-                if (string.Equals(symbol.QualifiedName, name, StringComparison.Ordinal))
+                if (MatchesName(symbol, name))
                 {
                     selected = symbol;
                     break;
@@ -233,8 +233,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
             {
                 foreach (var symbol in symbols)
                 {
-                    if (string.Equals(symbol.QualifiedName, name, StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(symbol.Name, name, StringComparison.OrdinalIgnoreCase))
+                    if (MatchesName(symbol, name, ignoreCase: true))
                     {
                         selected = symbol;
                         break;
@@ -281,6 +280,18 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
                     CommentText = commentText
                 }
             };
+        }
+
+        internal static bool MatchesName(SymbolInfo symbol, string name, bool ignoreCase = false)
+        {
+            var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (string.Equals(symbol.QualifiedName, name, comparison) ||
+                string.Equals(symbol.Name, name, comparison))
+            {
+                return true;
+            }
+
+            return symbol.QualifiedName.EndsWith("." + name, comparison);
         }
 
         internal static List<SymbolInfo> ExtractSymbols(
