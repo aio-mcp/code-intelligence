@@ -117,6 +117,37 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
             Assert.Equal("symbol_not_found", missing.ErrorCode);
         }
 
+        /// <summary>Verifies focused symbol context returns declaration, containers and cross-file references.</summary>
+        [Fact]
+        public async Task Context_returns_declaration_containers_and_references()
+        {
+            using var fixture = new SymbolFixture();
+            fixture.Write("usage.code", "function use() { return Calculator.multiply(1, 2); }");
+            var capability = new SymbolContextCapability();
+
+            var result = await fixture.InvokeAsync(
+                capability,
+                """{"path":"sample.code","name":"multiply","max_references":20}""");
+
+            Assert.True(result.Success, result.Error);
+            var output = result.Output!;
+            Assert.Equal("Calculator.multiply", output["symbol"]!["qualifiedName"]!.GetValue<string>());
+            Assert.Equal("method", output["symbol"]!["kind"]!.GetValue<string>());
+            var declaration = output["declaration"]!.AsObject();
+            Assert.True(declaration["hasComment"]!.GetValue<bool>());
+            Assert.Contains("Multiplies two values", declaration["comment"]!["text"]!.GetValue<string>());
+            Assert.Contains("function multiply", declaration["symbolText"]!.GetValue<string>());
+
+            var containers = output["containers"]!.AsArray();
+            Assert.Contains(containers, node => node!["kind"]!.GetValue<string>() == "class" &&
+                                                 node["name"]!.GetValue<string>() == "Calculator");
+            var references = output["references"]!.AsArray();
+            Assert.Contains(references, node => node!["path"]!.GetValue<string>() == "usage.code" &&
+                                                 node["context"]!.GetValue<string>().Contains("Calculator.multiply"));
+            Assert.False(output["referencesTruncated"]!.GetValue<bool>());
+            Assert.True(output["filesScanned"]!.GetValue<int>() >= 2);
+        }
+
         private sealed class TestGrammarContributor : IGrammarContributor, IFileExtensionHandler
         {
             public IReadOnlyList<string> GetSupportedExtensions() => ["*.code"];
@@ -191,6 +222,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
                 GrammarRuntime.Reset();
                 GrammarRuntime.Register(new TestGrammarContributor());
             }
+
+            public void Write(string relativePath, string content) =>
+                File.WriteAllText(Path.Combine(_root, relativePath), content);
 
             public async Task<CapabilityResult> InvokeAsync(ICapability capability, string json)
             {

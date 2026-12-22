@@ -143,3 +143,25 @@ public sealed class AcmeGrammarContributor : IGrammarContributor
 ```
 
 The symbol name must be captured with `.As("name")` (or exposed as a nested `name` field/leaf) for both search and read to identify the declaration. See [Grammar]({{ '/grammar/' | relative_url }}) for the full rule combinator and AST API.
+
+
+## Focused symbol context
+
+`codeintelligence.symbol.context` provides a targeted view of one symbol without reading unrelated files:
+
+- Declaration text and preceding documentation comment.
+- Enclosing containers (namespace/type) and sibling members.
+- Identifier references across project files matched by registered file handlers.
+
+```json
+{
+  "capability_id": "codeintelligence.symbol.context",
+  "arguments": {
+    "path": "Models/Calculator.cs",
+    "name": "Sample.Models.Calculator.Add",
+    "max_references": 50
+  }
+}
+```
+
+Use it alongside engineering skills when investigating coupling, usages, refactoring impact or a specific implementation problem.

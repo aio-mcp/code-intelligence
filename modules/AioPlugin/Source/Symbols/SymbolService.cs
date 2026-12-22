@@ -219,27 +219,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
             }
 
             var symbols = ExtractSymbols(source.AsSpan(), parsed.Root, relativePath, kindMask);
-            SymbolInfo? selected = null;
-            foreach (var symbol in symbols)
-            {
-                if (MatchesName(symbol, name))
-                {
-                    selected = symbol;
-                    break;
-                }
-            }
-
-            if (selected is null)
-            {
-                foreach (var symbol in symbols)
-                {
-                    if (MatchesName(symbol, name, ignoreCase: true))
-                    {
-                        selected = symbol;
-                        break;
-                    }
-                }
-            }
+            var selected = SelectSymbol(symbols, name);
 
             if (selected is null)
             {
@@ -280,6 +260,25 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
                     CommentText = commentText
                 }
             };
+        }
+
+        internal static SymbolInfo? SelectSymbol(IEnumerable<SymbolInfo> symbols, string name)
+        {
+            SymbolInfo? caseInsensitive = null;
+            foreach (var symbol in symbols)
+            {
+                if (MatchesName(symbol, name))
+                {
+                    return symbol;
+                }
+
+                if (caseInsensitive is null && MatchesName(symbol, name, ignoreCase: true))
+                {
+                    caseInsensitive = symbol;
+                }
+            }
+
+            return caseInsensitive;
         }
 
         internal static bool MatchesName(SymbolInfo symbol, string name, bool ignoreCase = false)
