@@ -8,9 +8,9 @@ namespace AioMcp.Plugins.CodeIntelligence
     /// AIO MCP plugin entry point for the code intelligence package.
     /// </summary>
     /// <remarks>
-    /// The plugin advertises tokenisation as a tagged capability so the model discovers it through
-    /// capability search only when file reading or parsing is relevant, avoiding a growing list of
-    /// individual MCP tools. Additional code intelligence capabilities can be added and tagged here.
+    /// The plugin advertises tokenisation and symbol capabilities with discovery tags so the model
+    /// finds them through capability search only when relevant, avoiding a growing list of individual
+    /// MCP tools. Additional code intelligence capabilities can be added and tagged here.
     /// </remarks>
     /// <example>
     /// <code>
@@ -38,11 +38,18 @@ namespace AioMcp.Plugins.CodeIntelligence
                 {
                     Id = "codeintelligence",
                     Name = "Code Intelligence",
-                    Description = "Read, parse and understand source files through lexical analysis.",
-                    Tags = ["file.read", "file.parse", "tokens"],
-                    Capabilities = [ReadFileTokensCapability.CapabilityId]
+                    Description = "Read, parse and understand source files through lexical analysis and grammar ASTs.",
+                    Tags = ["file.read", "file.parse", "tokens", "symbols", "code.search"],
+                    Capabilities =
+                    [
+                        ReadFileTokensCapability.CapabilityId,
+                        SearchSymbolsCapability.CapabilityId,
+                        ReadSymbolCapability.CapabilityId
+                    ]
                 })
-                .AddCapability<ReadFileTokensCapability>();
+                .AddCapability<ReadFileTokensCapability>()
+                .AddCapability<SearchSymbolsCapability>()
+                .AddCapability<ReadSymbolCapability>();
         }
     }
 }

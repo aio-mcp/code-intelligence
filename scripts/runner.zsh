@@ -690,9 +690,8 @@ test_tag_narrowing_finds_capability() {
     local result
     result="$(mcp_call_tool "search_capabilities" '{"tags":["file.parse"]}')" || { fail_test "tag search failed"; return 1; }
     assert_jq "$result" '.isError != true' "tag search should succeed" || return 1
-    assert_jq "$result" '.structuredContent.total == 1' "expected one capability" || return 1
-    assert_jq "$result" '.structuredContent.capabilities[0].id == "codeintelligence.file.tokens"' "wrong capability id" || return 1
-    assert_jq "$result" '(.structuredContent.capabilities[0].tags | index("file.read") != null) and (.structuredContent.capabilities[0].tags | index("file.parse") != null) and (.structuredContent.capabilities[0].tags | index("tokens") != null)' "missing tags" || return 1
+    assert_jq "$result" '.structuredContent.total >= 1' "expected matching capabilities" || return 1
+    assert_jq "$result" 'any(.structuredContent.capabilities[]; .id == "codeintelligence.file.tokens" and (.tags | index("file.read") != null) and (.tags | index("file.parse") != null) and (.tags | index("tokens") != null))' "missing file token capability or tags" || return 1
 
     result="$(mcp_call_tool "search_capabilities" '{"tags":["no.such.tag"]}')" || { fail_test "missing tag search failed"; return 1; }
     assert_jq "$result" '.isError != true' "missing tag search should succeed" || return 1

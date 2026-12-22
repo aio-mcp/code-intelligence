@@ -75,5 +75,7 @@ The runner speaks MCP over stdio to `aio-mcp --this` and isolates its own tempor
 
 - [Adding Language Support]({{ '/language-support/' | relative_url }}) — implement `ISyntaxContributor` and register syntax rules.
 - [Tokenisation]({{ '/tokenisation/' | relative_url }}) — token kinds, capability arguments, ranges and internal optimisations.
+- [Grammar]({{ '/grammar/' | relative_url }}) — declarative grammar rules, AST nodes, aliases and node builders.
+- [Symbols]({{ '/symbols/' | relative_url }}) — semantic node types, wildcard symbol search and full-symbol retrieval with comment context.
 - [Development & Testing]({{ '/development/' | relative_url }}) — build, run the plugin runner, tests and workflows.
 - [AIO MCP Documentation](https://aio-mcp.github.io/core/) — the host platform, plugin loading, capabilities and installation.

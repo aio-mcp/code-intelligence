@@ -10,7 +10,7 @@
 [![Docs](https://img.shields.io/badge/docs-aio--mcp.github.io%2Fcode--intelligence-0f766e?logo=readthedocs&logoColor=white)](https://aio-mcp.github.io/code-intelligence/)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 
-[Documentation](https://aio-mcp.github.io/code-intelligence/) · [Adding Language Support](https://aio-mcp.github.io/code-intelligence/language-support/) · [Tokenisation](https://aio-mcp.github.io/code-intelligence/tokenisation/) · [Development](https://aio-mcp.github.io/code-intelligence/development/) · [AIO MCP](https://aio-mcp.github.io/core/)
+[Documentation](https://aio-mcp.github.io/code-intelligence/) · [Adding Language Support](https://aio-mcp.github.io/code-intelligence/language-support/) · [Tokenisation](https://aio-mcp.github.io/code-intelligence/tokenisation/) · [Grammar](https://aio-mcp.github.io/code-intelligence/grammar/) · [Symbols](https://aio-mcp.github.io/code-intelligence/symbols/) · [Development](https://aio-mcp.github.io/code-intelligence/development/) · [AIO MCP](https://aio-mcp.github.io/core/)
 
 </div>
 
@@ -120,6 +120,15 @@ The capability returns tokens with `kind`, absolute `start`, absolute `end` and 
 
 See the [Tokenisation reference](https://aio-mcp.github.io/code-intelligence/tokenisation/) for full metadata, token kinds, validation error codes and internal optimisations.
 
+## Symbol capabilities
+
+Grammar contributors classify AST declarations with `AstNodeType` (functions, methods, procedures, classes, interfaces, structs, enums, records and more). Two tagged capabilities use those node types:
+
+- **`codeintelligence.symbol.search`** — wildcard/substring symbol search filtered by kind and project path; requires at least one narrowing filter (`query`, `kind` or `path`).
+- **`codeintelligence.symbol.read`** — full source retrieval for a function, method, procedure, class or other symbol, automatically including a directly preceding comment block as context.
+
+See the [Symbols guide](https://aio-mcp.github.io/code-intelligence/symbols/) for arguments, result shapes and grammar-authoring conventions.
+
 ## Develop and test
 
 Build the solution:
@@ -190,6 +199,8 @@ See the [Development & Testing guide](https://aio-mcp.github.io/code-intelligenc
 - [Introduction](https://aio-mcp.github.io/code-intelligence/)
 - [Adding Language Support](https://aio-mcp.github.io/code-intelligence/language-support/)
 - [Tokenisation](https://aio-mcp.github.io/code-intelligence/tokenisation/)
+- [Grammar](https://aio-mcp.github.io/code-intelligence/grammar/)
+- [Symbols](https://aio-mcp.github.io/code-intelligence/symbols/)
 - [Development & Testing](https://aio-mcp.github.io/code-intelligence/development/)
 - [AIO MCP Documentation](https://aio-mcp.github.io/core/)
 
