@@ -10,11 +10,12 @@
         <Version>1.0.0</Version>
         <Title>AIO Code Intelligence Plugin</Title>
         <Description>AIO MCP plugin exposing non-allocating source-file tokenisation and the language syntax contribution framework.</Description>
-        <Authors>aio-plugins</Authors>
-        <Company>aio-plugins</Company>
+        <Authors>aio-mcp</Authors>
+        <Company>aio-mcp</Company>
         <Product>AIO Code Intelligence</Product>
         <PackageTags>aio;mcp;code-intelligence;tokeniser;plugin</PackageTags>
         <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
 
     <ItemGroup>
@@ -27,6 +28,10 @@
 
     <ItemGroup>
       <None Include="aio.plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="..\..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
     </ItemGroup>
 
 </Project>

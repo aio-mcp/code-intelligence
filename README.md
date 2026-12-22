@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/aio-plugins/codeintelligence/main/docs/assets/images/logo.svg" width="400" alt="AIO Code Intelligence" />
+<img src="https://raw.githubusercontent.com/aio-mcp/code-intelligence/main/docs/assets/images/logo.svg" width="400" alt="AIO Code Intelligence" />
 
 ### Language-aware code intelligence for AIO MCP
 
-[![Build](https://github.com/aio-plugins/codeintelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/aio-plugins/codeintelligence/actions/workflows/ci.yml)
+[![Build](https://github.com/aio-mcp/code-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/aio-mcp/code-intelligence/actions/workflows/ci.yml)
 [![NuGet Plugin](https://img.shields.io/nuget/v/AioMcp.Plugins.CodeIntelligence?label=AioMcp.Plugins.CodeIntelligence&logo=nuget&color=004880)](https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence)
 [![NuGet SDK](https://img.shields.io/nuget/v/AioMcp.Plugins.CodeIntelligence.Sdk?label=AioMcp.Plugins.CodeIntelligence.Sdk&logo=nuget&color=004880)](https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence.Sdk)
-[![Docs](https://img.shields.io/badge/docs-aio--plugins.github.io%2Fcodeintelligence-0f766e?logo=readthedocs&logoColor=white)](https://aio-plugins.github.io/codeintelligence/)
+[![Docs](https://img.shields.io/badge/docs-aio--mcp.github.io%2Fcode--intelligence-0f766e?logo=readthedocs&logoColor=white)](https://aio-mcp.github.io/code-intelligence/)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 
-[Documentation](https://aio-plugins.github.io/codeintelligence/) · [Adding Language Support](https://aio-plugins.github.io/codeintelligence/language-support/) · [Tokenisation](https://aio-plugins.github.io/codeintelligence/tokenisation/) · [Development](https://aio-plugins.github.io/codeintelligence/development/) · [AIO MCP](https://aio-mcp.github.io/core/)
+[Documentation](https://aio-mcp.github.io/code-intelligence/) · [Adding Language Support](https://aio-mcp.github.io/code-intelligence/language-support/) · [Tokenisation](https://aio-mcp.github.io/code-intelligence/tokenisation/) · [Development](https://aio-mcp.github.io/code-intelligence/development/) · [AIO MCP](https://aio-mcp.github.io/core/)
 
 </div>
 
@@ -98,7 +98,7 @@ static int ReadVerbatimString(ReadOnlySpan<char> source, int contentStart)
 }
 ```
 
-See the [Adding Language Support guide](https://aio-plugins.github.io/codeintelligence/language-support/) for the full registration API, token kinds, custom reader contract and testing workflow.
+See the [Adding Language Support guide](https://aio-mcp.github.io/code-intelligence/language-support/) for the full registration API, token kinds, custom reader contract and testing workflow.
 
 ## Tokenisation capability
 
@@ -118,7 +118,7 @@ Arguments:
 
 The capability returns tokens with `kind`, absolute `start`, absolute `end` and `text`, plus range, total/returned counts and `hasMore`.
 
-See the [Tokenisation reference](https://aio-plugins.github.io/codeintelligence/tokenisation/) for full metadata, token kinds, validation error codes and internal optimisations.
+See the [Tokenisation reference](https://aio-mcp.github.io/code-intelligence/tokenisation/) for full metadata, token kinds, validation error codes and internal optimisations.
 
 ## Develop and test
 
@@ -172,7 +172,7 @@ aio-mcp --this list-actions --tag file.parse
 aio-mcp --this call-action codeintelligence.file.tokens '{"path":"CodeIntelligence.slnx"}'
 ```
 
-See the [Development & Testing guide](https://aio-plugins.github.io/codeintelligence/development/) for the runner, test project and GitHub workflows.
+See the [Development & Testing guide](https://aio-mcp.github.io/code-intelligence/development/) for the runner, test project and GitHub workflows.
 
 ## Repository layout
 
@@ -187,10 +187,10 @@ See the [Development & Testing guide](https://aio-plugins.github.io/codeintellig
 
 ## Documentation
 
-- [Introduction](https://aio-plugins.github.io/codeintelligence/)
-- [Adding Language Support](https://aio-plugins.github.io/codeintelligence/language-support/)
-- [Tokenisation](https://aio-plugins.github.io/codeintelligence/tokenisation/)
-- [Development & Testing](https://aio-plugins.github.io/codeintelligence/development/)
+- [Introduction](https://aio-mcp.github.io/code-intelligence/)
+- [Adding Language Support](https://aio-mcp.github.io/code-intelligence/language-support/)
+- [Tokenisation](https://aio-mcp.github.io/code-intelligence/tokenisation/)
+- [Development & Testing](https://aio-mcp.github.io/code-intelligence/development/)
 - [AIO MCP Documentation](https://aio-mcp.github.io/core/)
 
 ## Contributing

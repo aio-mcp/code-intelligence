@@ -3,9 +3,9 @@ tagline: Language support for AIO MCP code intelligence
 description: >-
   The AIO Code Intelligence plugin tokenises project source files and lets language plugins
   contribute keywords, string readers and comment rules through the public SDK.
-url: "https://aio-plugins.github.io"
-baseurl: "/codeintelligence"
-repository: aio-plugins/codeintelligence
+url: "https://aio-mcp.github.io"
+baseurl: "/code-intelligence"
+repository: aio-mcp/code-intelligence
 
 markdown: kramdown
 highlighter: rouge
