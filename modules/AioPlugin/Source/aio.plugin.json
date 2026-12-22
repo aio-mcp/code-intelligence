@@ -1,7 +1,7 @@
 {
   "id": "aio.code-intelligence",
   "name": "AIO Code Intelligence",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Code intelligence tokenisation, grammar AST and symbol capabilities.",
   "publisher": "aio-plugins",
   "sdkVersion": "1.0.0",

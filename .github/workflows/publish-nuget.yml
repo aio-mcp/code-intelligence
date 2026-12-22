@@ -16,8 +16,6 @@ jobs:
   publish:
     name: Pack and publish to nuget.org
     runs-on: ubuntu-latest
-    environment: release
-
     # Required for NuGet Trusted Publishing (OIDC token exchange via NuGet/login).
     permissions:
       contents: read
@@ -49,6 +47,24 @@ jobs:
           fi
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "Publishing version ${version} from tag ${RELEASE_TAG}."
+
+      - name: Sync plugin manifest version
+        shell: bash
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 - "$PACKAGE_VERSION" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          path = Path("modules/AioPlugin/Source/aio.plugin.json")
+          data = json.loads(path.read_text())
+          data["version"] = sys.argv[1]
+          path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+          PY
+          grep -q "\"version\": \"${PACKAGE_VERSION}\"" modules/AioPlugin/Source/aio.plugin.json
 
       - name: Restore
         run: dotnet restore CodeIntelligence.slnx

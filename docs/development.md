@@ -61,21 +61,13 @@ The runner's `probe` command exercises the tokenisation capability across full t
 
 ## Global plugin install
 
-Install the built plugin globally into `~/.aiomcp/extensions/` with the helper script:
+Install a published plugin globally into `~/.aiomcp/extensions/`:
 
 ```bash
-./scripts/install.sh
+aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.0.1 --grant --trust
 ```
 
-The script builds Release and runs `aio-mcp install modules/AioPlugin/Source/bin/Release/net10.0 --grant --trust`. Install from a published NuGet package with `./scripts/install.sh --nuget` (or `--nuget <version>`); the script downloads the package, extracts `lib/net10.0` and invokes `aio-mcp install`. This works with the current `aio-mcp` CLI, which does not yet resolve the `<code>nuget:</code>` reference prefix itself.
-
-To install from any machine without cloning:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/aio-mcp/codeintelligence/main/scripts/install.sh | bash -s -- --nuget
-```
-
-The plugin package places `aio.plugin.json` next to the assembly under `lib/net10.0` in the NuGet package. The install can be verified with `get_platform_status` through an MCP client or by inspecting plugin diagnostics in `~/.aiomcp/logs/aio.log`.
+The installer downloads the NuGet package, resolves dependencies and copies the payload into the global extensions directory. Omit the version to install the latest published release. The install can be verified with `get_platform_status` through an MCP client or by inspecting plugin diagnostics in `~/.aiomcp/logs/aio.log`.
 
 ## Local language plugins
 

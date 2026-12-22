@@ -30,14 +30,15 @@ Install the plugin once into the global AIO MCP extensions directory and use it 
 
 ```bash
 dotnet tool install --global AIO.Core
-git clone https://github.com/aio-mcp/codeintelligence.git
-cd codeintelligence
-./scripts/install.sh
+
+aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.0.1 --grant --trust
 ```
 
-The installer builds Release and runs `aio-mcp install modules/AioPlugin/Source/bin/Release/net10.0 --grant --trust` into `~/.aiomcp/extensions/`. Published NuGet builds can also be installed with `./scripts/install.sh --nuget`.
+Language modules are separate global AIO plugins that depend on `aio.code-intelligence`. For example, install the [C# language module](https://github.com/aio-mcp/codeintelligence-csharp) globally with:
 
-Language modules are separate global AIO plugins that depend on `aio.code-intelligence`. For example, install the [C# language module](https://github.com/aio-mcp/codeintelligence-csharp) globally with `curl -fsSL https://raw.githubusercontent.com/aio-mcp/codeintelligence-csharp/main/scripts/install.sh | bash -s -- --nuget`.
+```bash
+aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence.CSharp@1.0.0 --grant --trust
+```
 
 ## Adding language support
 
