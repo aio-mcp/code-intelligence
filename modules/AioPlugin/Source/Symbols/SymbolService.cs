@@ -303,24 +303,28 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
             List<SymbolInfo> results)
         {
             var nextPrefix = containerPrefix;
-            if (IsSymbolType(node.NodeType) && (kindMask & (1UL << (int)node.NodeType)) != 0)
+            if (IsSymbolType(node.NodeType))
             {
                 var name = GetSymbolName(node, source);
                 if (!string.IsNullOrWhiteSpace(name))
                 {
                     var qualifiedName = string.IsNullOrWhiteSpace(containerPrefix) ? name : $"{containerPrefix}.{name}";
-                    var (line, column) = GetLineColumn(source, node.Start);
-                    results.Add(new SymbolInfo(
-                        name,
-                        qualifiedName,
-                        node.NodeType,
-                        KindName(node.NodeType),
-                        relativePath,
-                        node.Start,
-                        node.End,
-                        line,
-                        column,
-                        node));
+                    if ((kindMask & (1UL << (int)node.NodeType)) != 0)
+                    {
+                        var (line, column) = GetLineColumn(source, node.Start);
+                        results.Add(new SymbolInfo(
+                            name,
+                            qualifiedName,
+                            node.NodeType,
+                            KindName(node.NodeType),
+                            relativePath,
+                            node.Start,
+                            node.End,
+                            line,
+                            column,
+                            node));
+                    }
+
                     if (IsContainerType(node.NodeType))
                     {
                         nextPrefix = qualifiedName;

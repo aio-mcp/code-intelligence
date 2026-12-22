@@ -174,6 +174,32 @@ The language contributor contract is intentionally small. The current repository
 
 Language and file plugins should also advertise the files they can handle by implementing `IFileExtensionHandler` from `AioMcp.Plugins.CodeIntelligence.Sdk.Files`. Its `GetSupportedExtensions()` method returns extension or wildcard patterns such as `.cs`, `*.csx`, `*.hpp` or `*`. A contributor implementing both interfaces is registered for both grammar parsing and file-handler matching. Edit and single-file symbol capabilities use these handlers to decide which plugin can handle a file; when none matches, they return actionable guidance instead of editing blindly. See [Editing]({{ '/editing/' | relative_url }}) for the full edit capability and handler guidance.
 
+## Testing language plugins locally without NuGet
+
+Code Intelligence can load local language plugin projects without installing or publishing them to NuGet. Point `CODE_INTELLIGENCE_LOCAL_PLUGINS` at one or more plugin paths (separated by the platform path separator):
+
+```bash
+CODE_INTELLIGENCE_LOCAL_PLUGINS="../codeintelligence-csharp" \
+aio-mcp --plugin ../codeintelligence/modules/AioPlugin/Source --project . 
+```
+
+The same paths can be set in project configuration for the `aio.code-intelligence` plugin:
+
+```json
+{
+  "plugins": {
+    "aio.code-intelligence": {
+      "settings": {
+        "languagePlugins": ["../codeintelligence-csharp"],
+        "localPlugins": ["../codeintelligence-csharp/bin/Debug/net10.0"]
+      }
+    }
+  }
+}
+```
+
+A local path can be a plugin project directory (Code Intelligence finds the latest assembly under its `bin` folder), a build output directory, a `.csproj`, or a compiled `.dll`. Build the plugin project first. Already loaded plugin assemblies are also scanned automatically for `ISyntaxContributor`, `IGrammarContributor` and `IFileExtensionHandler` implementations.
+
 ## Testing a language contributor
 
 Build the solution:

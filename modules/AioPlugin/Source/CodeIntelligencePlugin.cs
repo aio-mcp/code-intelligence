@@ -1,4 +1,6 @@
+using System.Text.Json;
 using AIO.Sdk;
+using AioMcp.Plugins.CodeIntelligence.Plugins;
 using AIO.Sdk.Categories;
 using AioMcp.Plugins.CodeIntelligence.Capabilities;
 
@@ -19,8 +21,74 @@ namespace AioMcp.Plugins.CodeIntelligence
     /// plugin.Configure(builder);
     /// </code>
     /// </example>
-    public sealed class CodeIntelligencePlugin : IAioPlugin
+    public sealed class CodeIntelligencePlugin : IAioPlugin, IAioPluginLifecycle
     {
+        /// <summary>
+        /// Loads configured local language plugin paths and scans already loaded assemblies for
+        /// code intelligence language contributors.
+        /// </summary>
+        /// <param name="context">The plugin context supplying configuration and project root.</param>
+        /// <param name="cancellationToken">Cancellation token for initialization.</param>
+        /// <returns>A completed task.</returns>
+        public Task InitializeAsync(IPluginContext context, CancellationToken cancellationToken)
+        {
+            var paths = new List<string>();
+            if (context.Configuration.ValueKind == JsonValueKind.Object)
+            {
+                ReadConfiguredPaths(context.Configuration, paths, "languagePlugins");
+                ReadConfiguredPaths(context.Configuration, paths, "localPlugins");
+            }
+
+            LanguagePluginLoader.Configure(paths, context.Project.RootPath);
+            LanguagePluginLoader.EnsureLoaded(context.Logger);
+            return Task.CompletedTask;
+        }
+
+        /// <summary>Scans for newly loaded language plugin assemblies after activation.</summary>
+        /// <param name="cancellationToken">Cancellation token for activation.</param>
+        /// <returns>A completed task.</returns>
+        public Task ActivateAsync(CancellationToken cancellationToken)
+        {
+            LanguagePluginLoader.EnsureLoaded();
+            return Task.CompletedTask;
+        }
+
+        /// <summary>Completes plugin deactivation.</summary>
+        /// <param name="cancellationToken">Cancellation token for deactivation.</param>
+        /// <returns>A completed task.</returns>
+        public Task DeactivateAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        private static void ReadConfiguredPaths(JsonElement configuration, List<string> paths, string propertyName)
+        {
+            if (!configuration.TryGetProperty(propertyName, out var property))
+            {
+                return;
+            }
+
+            if (property.ValueKind == JsonValueKind.String)
+            {
+                var single = property.GetString();
+                if (!string.IsNullOrWhiteSpace(single))
+                {
+                    paths.Add(single);
+                }
+            }
+            else if (property.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in property.EnumerateArray())
+                {
+                    if (item.ValueKind == JsonValueKind.String)
+                    {
+                        var value = item.GetString();
+                        if (!string.IsNullOrWhiteSpace(value))
+                        {
+                            paths.Add(value);
+                        }
+                    }
+                }
+            }
+        }
+
         /// <summary>
         /// Registers the code intelligence category and capabilities contributed by this plugin.
         /// </summary>

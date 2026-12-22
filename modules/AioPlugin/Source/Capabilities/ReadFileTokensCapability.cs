@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using AIO.Sdk;
 using AIO.Sdk.Capabilities;
 using AioMcp.Plugins.CodeIntelligence.Tokenisation;
+using AioMcp.Plugins.CodeIntelligence.Plugins;
 
 namespace AioMcp.Plugins.CodeIntelligence.Capabilities
 {
@@ -153,6 +154,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             CapabilityInvocation invocation,
             CancellationToken cancellationToken)
         {
+            LanguagePluginLoader.EnsureLoaded();
             string path;
             try
             {

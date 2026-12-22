@@ -3,6 +3,7 @@ using AIO.Sdk;
 using AIO.Sdk.Capabilities;
 using AioMcp.Plugins.CodeIntelligence.Files;
 using AioMcp.Plugins.CodeIntelligence.Symbols;
+using AioMcp.Plugins.CodeIntelligence.Plugins;
 
 namespace AioMcp.Plugins.CodeIntelligence.Capabilities
 {
@@ -109,6 +110,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             CapabilityInvocation invocation,
             CancellationToken cancellationToken)
         {
+            LanguagePluginLoader.EnsureLoaded();
             string operation;
             string path;
             try

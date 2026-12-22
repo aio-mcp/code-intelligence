@@ -132,6 +132,10 @@ See the [Editing guide](https://aio-mcp.github.io/code-intelligence/editing/) fo
 
 See the [Symbols guide](https://aio-mcp.github.io/code-intelligence/symbols/) for arguments, result shapes and grammar-authoring conventions.
 
+## Local language plugins
+
+Language plugins can be tested locally without publishing them to NuGet. Point Code Intelligence at a local project/output directory via `CODE_INTELLIGENCE_LOCAL_PLUGINS` or `plugins["aio.code-intelligence"].settings.languagePlugins`. Paths may be a project directory, build output, `.csproj` or DLL. See the [Adding Language Support guide](https://aio-mcp.github.io/code-intelligence/language-support/) for details.
+
 ## Develop and test
 
 Build the solution:

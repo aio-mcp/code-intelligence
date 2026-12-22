@@ -59,6 +59,17 @@ AIO_MCP="/path/to/aio-mcp" scripts/runner.zsh
 
 The runner's `probe` command exercises the tokenisation capability across full tokenisation, range slices, ranged pagination, limit clamping, empty files/ranges, missing paths/files, outside-project paths and invalid argument shapes.
 
+## Local language plugins
+
+To load a local language plugin project into Code Intelligence without publishing it to NuGet, set `CODE_INTELLIGENCE_LOCAL_PLUGINS` to the project, build-output folder, `.csproj` or DLL path:
+
+```bash
+CODE_INTELLIGENCE_LOCAL_PLUGINS="../codeintelligence-csharp" \
+aio-mcp --plugin ./modules/AioPlugin/Source --project ./sample-project
+```
+
+Or configure `plugins["aio.code-intelligence"].settings.languagePlugins` in `aio.config`. See [Adding Language Support]({{ '/language-support/' | relative_url }}) for details.
+
 ## Direct CLI development commands
 
 You can also drive the plugin directly through the AIO MCP CLI:
