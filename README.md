@@ -39,17 +39,26 @@ Install the plugin once as a global AIO MCP plugin and use it from every project
 
 ```bash
 dotnet tool install --global AIO.Core
-aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.0.0 --grant --trust
+git clone https://github.com/aio-mcp/codeintelligence.git
+cd codeintelligence
+./scripts/install.sh
 ```
 
-From a local clone:
+The script builds the plugin in Release and runs `aio-mcp install modules/AioPlugin/Source/bin/Release/net10.0 --grant --trust`. The plugin is copied to `~/.aiomcp/extensions/aio.code-intelligence/` and loaded automatically for every project.
+
+Once a NuGet release includes the plugin payload, install directly from NuGet with:
 
 ```bash
-dotnet build modules/AioPlugin/Source/AioMcp.Plugins.CodeIntelligence.csproj -c Release
-aio-mcp install modules/AioPlugin/Source/bin/Release/net10.0 --grant --trust
+./scripts/install.sh --nuget
 ```
 
-The plugin is copied to `~/.aiomcp/extensions/aio.code-intelligence/` and loaded automatically for every project. Language modules such as [AIO Code Intelligence — C#](https://github.com/aio-mcp/codeintelligence-csharp) are also installed globally and declare a dependency on `aio.code-intelligence`.
+or from any machine:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aio-mcp/codeintelligence/main/scripts/install.sh | bash -s -- --nuget
+```
+
+Language modules such as [AIO Code Intelligence — C#](https://github.com/aio-mcp/codeintelligence-csharp) are also installed globally and declare a dependency on `aio.code-intelligence`.
 
 ## What it does
 

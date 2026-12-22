@@ -27,7 +27,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <None Include="aio.plugin.json" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="\" />
+      <None Include="aio.plugin.json" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="lib/net10.0" />
     </ItemGroup>
 
     <ItemGroup>
