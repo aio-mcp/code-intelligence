@@ -23,7 +23,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="AIO.Sdk" Version="0.0.1" />
+      <PackageReference Include="AIO.Sdk" Version="0.0.4" />
     </ItemGroup>
 
     <ItemGroup>
