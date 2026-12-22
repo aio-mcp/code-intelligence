@@ -27,11 +27,29 @@ The tokeniser lives inside the plugin and stays hidden from plugin authors. Lang
 | [**AioMcp.Plugins.CodeIntelligence**](https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence) | AIO MCP plugin | The code intelligence plugin: tokenisation capability, hidden tokeniser, syntax rule snapshots and range/pagination support. |
 | [**AioMcp.Plugins.CodeIntelligence.Sdk**](https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence.Sdk) | Library | Public contracts for language plugins: `ISyntaxContributor`, `ISyntaxRegistration`, `CustomStringReader` and `TokenKind`. |
 
-Language plugins reference the SDK:
+Language plugins reference the SDK while building:
 
 ```bash
 dotnet add package AioMcp.Plugins.CodeIntelligence.Sdk
 ```
+
+## Install globally
+
+Install the plugin once as a global AIO MCP plugin and use it from every project — no project-level package reference is required:
+
+```bash
+dotnet tool install --global AIO.Core
+aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.0.0 --grant --trust
+```
+
+From a local clone:
+
+```bash
+dotnet build modules/AioPlugin/Source/AioMcp.Plugins.CodeIntelligence.csproj -c Release
+aio-mcp install modules/AioPlugin/Source/bin/Release/net10.0 --grant --trust
+```
+
+The plugin is copied to `~/.aiomcp/extensions/aio.code-intelligence/` and loaded automatically for every project. Language modules such as [AIO Code Intelligence — C#](https://github.com/aio-mcp/codeintelligence-csharp) are also installed globally and declare a dependency on `aio.code-intelligence`.
 
 ## What it does
 

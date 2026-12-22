@@ -24,6 +24,24 @@ Today the plugin exposes one model-facing capability:
 
 Tokenisation is designed to be non-allocating: source text is scanned as a `ReadOnlySpan<char>`, token rules compile into immutable snapshots, and tokens are compact 8-byte offset structs.
 
+## Install globally
+
+Install the plugin once into the global AIO MCP extensions directory and use it from every project:
+
+```bash
+dotnet tool install --global AIO.Core
+aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.0.0 --grant --trust
+```
+
+From a local clone:
+
+```bash
+dotnet build modules/AioPlugin/Source/AioMcp.Plugins.CodeIntelligence.csproj -c Release
+aio-mcp install modules/AioPlugin/Source/bin/Release/net10.0 --grant --trust
+```
+
+Language modules are separate global AIO plugins that depend on `aio.code-intelligence`. For example, install the C# language module globally with `aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence.CSharp@1.0.0 --grant --trust`.
+
 ## Adding language support
 
 Language support is contributed through `ISyntaxContributor`. A language plugin receives an `ISyntaxRegistration` surface during registration and calls methods such as:
