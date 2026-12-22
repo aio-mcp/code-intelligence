@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using AIO.Sdk;
 using AIO.Sdk.Capabilities;
+using AioMcp.Plugins.CodeIntelligence.Files;
 using AioMcp.Plugins.CodeIntelligence.Symbols;
 
 namespace AioMcp.Plugins.CodeIntelligence.Capabilities
@@ -166,6 +167,13 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                 return CapabilityResult.Fail(kindError ?? "Invalid symbol kind filter.", "invalid_arguments");
             }
 
+            if (!FileExtensionRuntime.HasHandlers)
+            {
+                return CapabilityResult.Fail(
+                    FileExtensionRuntime.BuildNoHandlerMessage(pathArgument ?? "project"),
+                    "no_file_handler");
+            }
+
             var rootPath = invocation.Services.Project.RootPath;
             string? searchPath = null;
             string? wildcardPath = null;
@@ -193,6 +201,15 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                     if (!File.Exists(searchPath) && !Directory.Exists(searchPath))
                     {
                         return CapabilityResult.Fail($"Path '{pathArgument}' was not found.", "file_not_found");
+                    }
+
+                    if (File.Exists(searchPath))
+                    {
+                        var relativePath = Path.GetRelativePath(rootPath, searchPath).Replace('\\', '/');
+                        if (!FileExtensionRuntime.IsHandled(relativePath))
+                        {
+                            return CapabilityResult.Fail(FileExtensionRuntime.BuildNoHandlerMessage(relativePath), "no_file_handler");
+                        }
                     }
                 }
             }

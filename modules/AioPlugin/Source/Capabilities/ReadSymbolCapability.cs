@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using AIO.Sdk;
 using AIO.Sdk.Capabilities;
+using AioMcp.Plugins.CodeIntelligence.Files;
 using AioMcp.Plugins.CodeIntelligence.Symbols;
 
 namespace AioMcp.Plugins.CodeIntelligence.Capabilities
@@ -151,6 +152,12 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             if (!File.Exists(absolutePath))
             {
                 return CapabilityResult.Fail($"File '{path}' was not found.", "file_not_found");
+            }
+
+            var relativePath = Path.GetRelativePath(invocation.Services.Project.RootPath, absolutePath).Replace('\\', '/');
+            if (FileExtensionRuntime.FindHandler(relativePath) is null)
+            {
+                return CapabilityResult.Fail(FileExtensionRuntime.BuildNoHandlerMessage(relativePath), "no_file_handler");
             }
 
             var readResult = await SymbolService.ReadAsync(

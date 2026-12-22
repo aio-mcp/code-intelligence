@@ -1,3 +1,5 @@
+using AioMcp.Plugins.CodeIntelligence.Files;
+using AioMcp.Plugins.CodeIntelligence.Sdk.Files;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Grammar;
 
 namespace AioMcp.Plugins.CodeIntelligence.Grammar
@@ -24,7 +26,19 @@ namespace AioMcp.Plugins.CodeIntelligence.Grammar
         internal static void Register(IGrammarContributor contributor)
         {
             ArgumentNullException.ThrowIfNull(contributor);
+            if (contributor is IFileExtensionHandler fileHandler)
+            {
+                FileExtensionRuntime.Register(fileHandler);
+            }
+
             contributor.RegisterGrammar(Engine);
+        }
+
+        /// <summary>Registers a file extension handler independently of a grammar contributor.</summary>
+        /// <param name="handler">The handler to register.</param>
+        internal static void RegisterFileHandler(IFileExtensionHandler handler)
+        {
+            FileExtensionRuntime.Register(handler);
         }
 
         /// <summary>
@@ -35,6 +49,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Grammar
             lock (Gate)
             {
                 Volatile.Write(ref s_engine, new GrammarEngine());
+                FileExtensionRuntime.Reset();
             }
         }
     }

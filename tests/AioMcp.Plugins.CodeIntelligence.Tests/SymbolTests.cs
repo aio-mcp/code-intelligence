@@ -5,6 +5,7 @@ using AIO.Sdk.Capabilities;
 using AIO.Sdk.Execution;
 using AioMcp.Plugins.CodeIntelligence.Capabilities;
 using AioMcp.Plugins.CodeIntelligence.Grammar;
+using AioMcp.Plugins.CodeIntelligence.Sdk.Files;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Grammar;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Tokenisation;
 using Xunit;
@@ -116,19 +117,15 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
             Assert.Equal("symbol_not_found", missing.ErrorCode);
         }
 
-        private sealed class TestGrammarContributor : IGrammarContributor
+        private sealed class TestGrammarContributor : IGrammarContributor, IFileExtensionHandler
         {
+            public IReadOnlyList<string> GetSupportedExtensions() => ["*.code"];
+
             public void RegisterGrammar(IGrammarEngine engine)
             {
                 var identifier = Token.Exact(TokenKind.Identifier);
-                var parameters = Optional(SeparatedList(identifier, Token.Character(',')));
-                var bodyToken = Choice(
-                    Token.Exact(TokenKind.Identifier),
-                    Token.Exact(TokenKind.Number),
-                    Token.Character('+'),
-                    Token.Character('*'),
-                    Token.Character('='),
-                    Token.Character(';'));
+                var parameters = Optional(SeparatedList(OneOrMore(identifier), Token.Character(',')));
+                var bodyToken = Sequence(Not(Token.Character('}')), Token.AnyToken());
                 var body = Between(Token.Character('{'), ZeroOrMore(bodyToken), Token.Character('}'));
                 var callablePrefix = Sequence(
                     identifier.As("name"),

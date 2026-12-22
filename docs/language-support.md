@@ -172,6 +172,8 @@ Because comments and strings are consumed before identifiers, keyword-like text 
 
 The language contributor contract is intentionally small. The current repository provides the contributor API and tokeniser framework; language contributor discovery and loading will be wired as language plugins are added.
 
+Language and file plugins should also advertise the files they can handle by implementing `IFileExtensionHandler` from `AioMcp.Plugins.CodeIntelligence.Sdk.Files`. Its `GetSupportedExtensions()` method returns extension or wildcard patterns such as `.cs`, `*.csx`, `*.hpp` or `*`. A contributor implementing both interfaces is registered for both grammar parsing and file-handler matching. Edit and single-file symbol capabilities use these handlers to decide which plugin can handle a file; when none matches, they return actionable guidance instead of editing blindly. See [Editing]({{ '/editing/' | relative_url }}) for the full edit capability and handler guidance.
+
 ## Testing a language contributor
 
 Build the solution:

@@ -39,17 +39,19 @@ namespace AioMcp.Plugins.CodeIntelligence
                     Id = "codeintelligence",
                     Name = "Code Intelligence",
                     Description = "Read, parse and understand source files through lexical analysis and grammar ASTs.",
-                    Tags = ["file.read", "file.parse", "tokens", "symbols", "code.search"],
+                    Tags = ["file.read", "file.parse", "file.write", "tokens", "symbols", "code.search", "code.edit"],
                     Capabilities =
                     [
                         ReadFileTokensCapability.CapabilityId,
                         SearchSymbolsCapability.CapabilityId,
-                        ReadSymbolCapability.CapabilityId
+                        ReadSymbolCapability.CapabilityId,
+                        EditCodeCapability.CapabilityId
                     ]
                 })
                 .AddCapability<ReadFileTokensCapability>()
                 .AddCapability<SearchSymbolsCapability>()
-                .AddCapability<ReadSymbolCapability>();
+                .AddCapability<ReadSymbolCapability>()
+                .AddCapability<EditCodeCapability>();
         }
     }
 }

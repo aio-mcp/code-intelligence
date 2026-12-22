@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using AioMcp.Plugins.CodeIntelligence.Files;
 using AioMcp.Plugins.CodeIntelligence.Grammar;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Grammar;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Tokenisation;
@@ -17,7 +18,8 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
         int Start,
         int End,
         int Line,
-        int Column);
+        int Column,
+        AstNode Node);
 
     /// <summary>Outcome of scanning project files for symbols.</summary>
     internal sealed class SymbolSearchOutcome
@@ -130,6 +132,11 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
                 if (outcome.FilesScanned >= MaxScannedFiles)
                 {
                     break;
+                }
+
+                if (!FileExtensionRuntime.IsHandled(file))
+                {
+                    continue;
                 }
 
                 string source;
@@ -312,7 +319,8 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
                         node.Start,
                         node.End,
                         line,
-                        column));
+                        column,
+                        node));
                     if (IsContainerType(node.NodeType))
                     {
                         nextPrefix = qualifiedName;
@@ -452,7 +460,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
             return patternIndex == pattern.Length;
         }
 
-        private static (int? Start, int? End) FindPrecedingComment(ReadOnlySpan<char> source, int symbolStart)
+        internal static (int? Start, int? End) FindPrecedingComment(ReadOnlySpan<char> source, int symbolStart)
         {
             var context = Tokenizer.CreateContext(source);
             var chainStart = -1;
@@ -507,7 +515,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
             return true;
         }
 
-        private static IEnumerable<string> EnumerateCandidateFiles(string rootPath, string? searchPath, string? wildcardPath)
+        internal static IEnumerable<string> EnumerateCandidateFiles(string rootPath, string? searchPath, string? wildcardPath)
         {
             var files = new List<string>();
             if (wildcardPath is null && searchPath is not null)
@@ -579,7 +587,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Symbols
             return false;
         }
 
-        private static (int Line, int Column) GetLineColumn(ReadOnlySpan<char> source, int offset)
+        internal static (int Line, int Column) GetLineColumn(ReadOnlySpan<char> source, int offset)
         {
             var line = 1;
             var column = 1;

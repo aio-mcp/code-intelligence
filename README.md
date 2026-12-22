@@ -10,7 +10,7 @@
 [![Docs](https://img.shields.io/badge/docs-aio--mcp.github.io%2Fcode--intelligence-0f766e?logo=readthedocs&logoColor=white)](https://aio-mcp.github.io/code-intelligence/)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 
-[Documentation](https://aio-mcp.github.io/code-intelligence/) · [Adding Language Support](https://aio-mcp.github.io/code-intelligence/language-support/) · [Tokenisation](https://aio-mcp.github.io/code-intelligence/tokenisation/) · [Grammar](https://aio-mcp.github.io/code-intelligence/grammar/) · [Symbols](https://aio-mcp.github.io/code-intelligence/symbols/) · [Development](https://aio-mcp.github.io/code-intelligence/development/) · [AIO MCP](https://aio-mcp.github.io/core/)
+[Documentation](https://aio-mcp.github.io/code-intelligence/) · [Adding Language Support](https://aio-mcp.github.io/code-intelligence/language-support/) · [Tokenisation](https://aio-mcp.github.io/code-intelligence/tokenisation/) · [Grammar](https://aio-mcp.github.io/code-intelligence/grammar/) · [Symbols](https://aio-mcp.github.io/code-intelligence/symbols/) · [Editing](https://aio-mcp.github.io/code-intelligence/editing/) · [Development](https://aio-mcp.github.io/code-intelligence/development/) · [AIO MCP](https://aio-mcp.github.io/core/)
 
 </div>
 
@@ -126,6 +126,9 @@ Grammar contributors classify AST declarations with `AstNodeType` (functions, me
 
 - **`codeintelligence.symbol.search`** — wildcard/substring symbol search filtered by kind and project path; requires at least one narrowing filter (`query`, `kind` or `path`).
 - **`codeintelligence.symbol.read`** — full source retrieval for a function, method, procedure, class or other symbol, automatically including a directly preceding comment block as context.
+- **`codeintelligence.code.edit`** — targeted edits: rename symbols with project dependency lookup, add methods, inspect/add/edit/rename/delete parameters, and replace full symbol blocks with optional comment context. Requires a registered `IFileExtensionHandler` matching the target file; otherwise it returns guidance and asks whether to create one.
+
+See the [Editing guide](https://aio-mcp.github.io/code-intelligence/editing/) for edit operations and `IFileExtensionHandler` patterns.
 
 See the [Symbols guide](https://aio-mcp.github.io/code-intelligence/symbols/) for arguments, result shapes and grammar-authoring conventions.
 
@@ -201,6 +204,7 @@ See the [Development & Testing guide](https://aio-mcp.github.io/code-intelligenc
 - [Tokenisation](https://aio-mcp.github.io/code-intelligence/tokenisation/)
 - [Grammar](https://aio-mcp.github.io/code-intelligence/grammar/)
 - [Symbols](https://aio-mcp.github.io/code-intelligence/symbols/)
+- [Editing](https://aio-mcp.github.io/code-intelligence/editing/)
 - [Development & Testing](https://aio-mcp.github.io/code-intelligence/development/)
 - [AIO MCP Documentation](https://aio-mcp.github.io/core/)
 

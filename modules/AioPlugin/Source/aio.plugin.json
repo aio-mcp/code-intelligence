@@ -7,13 +7,14 @@
   "sdkVersion": "1.0.0",
   "entryAssembly": "AioMcp.Plugins.CodeIntelligence.dll",
   "entryType": "AioMcp.Plugins.CodeIntelligence.CodeIntelligencePlugin",
-  "permissions": ["FileSystemRead"],
+  "permissions": ["FileSystemRead", "FileSystemWrite"],
   "contributions": {
     "categories": ["codeintelligence"],
     "capabilities": [
       "codeintelligence.file.tokens",
       "codeintelligence.symbol.search",
-      "codeintelligence.symbol.read"
+      "codeintelligence.symbol.read",
+      "codeintelligence.code.edit"
     ]
   }
 }
