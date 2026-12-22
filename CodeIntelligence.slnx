@@ -1,1 +1,4 @@
-<Solution />
+<Solution>
+  <Project Path="modules\AioPlugin\Source\AioMcp.Plugins.CodeIntelligence.csproj" />
+  <Project Path="modules\Sdk\Source\AioMcp.Plugins.CodeIntelligence.Sdk.csproj" />
+</Solution>
