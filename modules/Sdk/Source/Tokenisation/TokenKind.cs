@@ -10,8 +10,8 @@ namespace AioMcp.Plugins.CodeIntelligence.Sdk.Tokenisation
     /// </remarks>
     /// <example>
     /// <code>
-    /// on("function", TokenKind.KeywordFunction);
-    /// on("class", TokenKind.KeywordClass);
+    /// registration.When("function", TokenKind.KeywordFunction);
+    /// registration.When("class", TokenKind.KeywordClass);
     /// </code>
     /// </example>
     public enum TokenKind : byte

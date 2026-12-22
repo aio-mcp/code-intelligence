@@ -4,21 +4,23 @@ using AioMcp.Plugins.CodeIntelligence.Sdk.Tokenisation;
 namespace AioMcp.Plugins.CodeIntelligence.Sdk.Syntax
 {
     /// <summary>
-    /// Implemented by plugins to contribute language keyword classifications to the code intelligence engine.
+    /// Implemented by plugins to contribute language syntax rules to the code intelligence tokeniser.
     /// </summary>
     /// <remarks>
-    /// This is the only syntax plugin API. Contributors receive a registration callback rather than the
-    /// tokeniser, keeping tokenisation internals hidden. A plugin can implement this alongside other
-    /// SDK capability interfaces as the intelligence engine grows.
+    /// This is the plugin-facing syntax API. During registration the engine supplies an
+    /// <see cref="ISyntaxRegistration"/> that lets the plugin describe keywords, string delimiters,
+    /// custom string readers, and comment forms without exposing the tokeniser itself.
     /// </remarks>
     /// <example>
     /// <code>
-    /// public sealed class JavaScriptSyntaxContributor : ISyntaxContributor
+    /// public sealed class DotNetSyntaxContributor : ISyntaxContributor
     /// {
-    ///     public void RegisterTokenKinds(Action&lt;string, TokenKind&gt; on)
+    ///     public void RegisterTokenKinds(ISyntaxRegistration registration)
     ///     {
-    ///         on("function", TokenKind.KeywordFunction);
-    ///         on("class", TokenKind.KeywordClass);
+    ///         registration.When("function", TokenKind.KeywordFunction);
+    ///         registration.When("class", TokenKind.KeywordClass);
+    ///         registration.RegisterStringType('"');
+    ///         registration.AddCustomStringReader("$\"");
     ///     }
     /// }
     /// </code>
@@ -26,15 +28,15 @@ namespace AioMcp.Plugins.CodeIntelligence.Sdk.Syntax
     public interface ISyntaxContributor
     {
         /// <summary>
-        /// Registers the plugin's keyword-to-token-kind mappings.
+        /// Registers the plugin's keyword, string, comment, and custom-reader rules.
         /// </summary>
-        /// <param name="on">The callback that publishes a keyword and its token kind.</param>
+        /// <param name="registration">The system-provided registration surface.</param>
         /// <example>
         /// <code>
-        /// on("async", TokenKind.KeywordAsync);
-        /// on("await", TokenKind.KeywordAwait);
+        /// registration.When("async", TokenKind.KeywordAsync);
+        /// registration.RegisterLineComment("#");
         /// </code>
         /// </example>
-        void RegisterTokenKinds(Action<string, TokenKind> on);
+        void RegisterTokenKinds(ISyntaxRegistration registration);
     }
 }

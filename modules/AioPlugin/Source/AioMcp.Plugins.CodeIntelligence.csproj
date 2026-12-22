@@ -6,10 +6,27 @@
         <Nullable>enable</Nullable>
         <RootNamespace>AioMcp.Plugins.CodeIntelligence</RootNamespace>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <PackageId>AioMcp.Plugins.CodeIntelligence</PackageId>
+        <Version>1.0.0</Version>
+        <Title>AIO Code Intelligence Plugin</Title>
+        <Description>AIO MCP plugin exposing non-allocating source-file tokenisation and the language syntax contribution framework.</Description>
+        <Authors>aio-plugins</Authors>
+        <Company>aio-plugins</Company>
+        <Product>AIO Code Intelligence</Product>
+        <PackageTags>aio;mcp;code-intelligence;tokeniser;plugin</PackageTags>
+        <RepositoryType>git</RepositoryType>
     </PropertyGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\..\Sdk\Source\AioMcp.Plugins.CodeIntelligence.Sdk.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="AIO.Sdk" Version="0.0.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Include="aio.plugin.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

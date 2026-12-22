@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AioMcp.Plugins.CodeIntelligence.Sdk.Syntax;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Tokenisation;
 
 namespace AioMcp.Plugins.CodeIntelligence.Tokenisation
@@ -8,10 +9,10 @@ namespace AioMcp.Plugins.CodeIntelligence.Tokenisation
     /// </summary>
     /// <remarks>
     /// Optimisations: this is a <see langword="ref struct"/> so it cannot escape to the heap. It captures
-    /// a keyword snapshot and a dictionary alternate lookup over character spans, so keyword matching does
-    /// not allocate. Strings, line and block comments, and documentation comments are handled by a
-    /// single-pass scanner. Tokens longer than <see cref="ushort.MaxValue"/> characters are split into
-    /// chunks using the pending-token fields so their length never truncates.
+    /// an immutable syntax snapshot and a keyword alternate lookup over character spans, so matching does
+    /// not allocate. Comment, string-delimiter, and custom-prefix matching use snapshot arrays with
+    /// longest-prefix ordering. Tokens longer than <see cref="ushort.MaxValue"/> characters are split
+    /// into chunks using the pending-token fields so their length never truncates.
     /// </remarks>
     /// <example>
     /// <code>
@@ -27,7 +28,10 @@ namespace AioMcp.Plugins.CodeIntelligence.Tokenisation
         /// <summary>The source text being scanned.</summary>
         private readonly ReadOnlySpan<char> _source;
 
-        /// <summary>Span-based alternate lookup over the keyword snapshot captured by this context.</summary>
+        /// <summary>The syntax snapshot captured when the context was created.</summary>
+        private readonly SyntaxSnapshot _syntax;
+
+        /// <summary>Span-based alternate lookup over the snapshot's keyword map.</summary>
         private readonly Dictionary<string, TokenKind>.AlternateLookup<ReadOnlySpan<char>> _keywords;
 
         /// <summary>The current scan offset in <see cref="_source"/>.</summary>
@@ -40,14 +44,15 @@ namespace AioMcp.Plugins.CodeIntelligence.Tokenisation
         private TokenKind _pendingKind;
 
         /// <summary>
-        /// Initializes scanner state over <paramref name="source"/> using the supplied keyword snapshot.
+        /// Initializes scanner state over <paramref name="source"/> using the supplied syntax snapshot.
         /// </summary>
         /// <param name="source">The source text to scan.</param>
-        /// <param name="keywords">The keyword snapshot used for identifier classification.</param>
-        internal TokenizerContext(ReadOnlySpan<char> source, Dictionary<string, TokenKind> keywords)
+        /// <param name="syntax">The immutable syntax rules captured for this scan.</param>
+        internal TokenizerContext(ReadOnlySpan<char> source, SyntaxSnapshot syntax)
         {
             _source = source;
-            _keywords = keywords.GetAlternateLookup<ReadOnlySpan<char>>();
+            _syntax = syntax;
+            _keywords = syntax.Keywords.GetAlternateLookup<ReadOnlySpan<char>>();
             _position = 0;
             _pendingEnd = 0;
             _pendingKind = TokenKind.None;
@@ -155,46 +160,55 @@ namespace AioMcp.Plugins.CodeIntelligence.Tokenisation
             var length = source.Length;
             var c = source[i];
 
-            if (c == '/' && i + 1 < length)
+            var lineComments = _syntax.LineComments;
+            for (var ruleIndex = 0; ruleIndex < lineComments.Length; ruleIndex++)
             {
-                var next = source[i + 1];
-
-                if (next == '/')
+                var rule = lineComments[ruleIndex];
+                if (!StartsWith(source, i, rule.Prefix))
                 {
-                    var isDocumentation = i + 2 < length && (source[i + 2] == '/' || source[i + 2] == '!');
-                    i += 2;
-
-                    while (i < length && source[i] != '\n' && source[i] != '\r')
-                    {
-                        i++;
-                    }
-
-                    return isDocumentation ? TokenKind.DocumentationComment : TokenKind.LineComment;
+                    continue;
                 }
 
-                if (next == '*')
+                i += rule.Prefix.Length;
+                while (i < length && source[i] != '\n' && source[i] != '\r')
                 {
-                    var isDocumentation = i + 2 < length
-                        && source[i + 2] == '*'
-                        && !(i + 3 < length && source[i + 3] == '/');
-                    i += 2;
-
-                    while (i < length)
-                    {
-                        if (source[i] == '*' && i + 1 < length && source[i + 1] == '/')
-                        {
-                            i += 2;
-                            break;
-                        }
-
-                        i++;
-                    }
-
-                    return isDocumentation ? TokenKind.DocumentationComment : TokenKind.BlockComment;
+                    i++;
                 }
+
+                return rule.Kind;
             }
 
-            if (TryReadString(ref i, out var stringKind))
+            var blockComments = _syntax.BlockComments;
+            for (var ruleIndex = 0; ruleIndex < blockComments.Length; ruleIndex++)
+            {
+                var rule = blockComments[ruleIndex];
+                if (!StartsWith(source, i, rule.Open))
+                {
+                    continue;
+                }
+
+                var openEnd = i + rule.Open.Length;
+                var isDocumentation = rule.Open == "/*"
+                    && openEnd < length
+                    && source[openEnd] == '*'
+                    && !(openEnd + 1 < length && source[openEnd + 1] == '/');
+                i = openEnd;
+
+                while (i < length)
+                {
+                    if (StartsWith(source, i, rule.Close))
+                    {
+                        i += rule.Close.Length;
+                        break;
+                    }
+
+                    i++;
+                }
+
+                return isDocumentation ? TokenKind.DocumentationComment : TokenKind.BlockComment;
+            }
+
+            if (TryReadString(source, ref i, out var stringKind))
             {
                 return stringKind;
             }
@@ -269,170 +283,86 @@ namespace AioMcp.Plugins.CodeIntelligence.Tokenisation
         }
 
         /// <summary>
-        /// Detects and consumes character, template, verbatim, quoted, and raw string literals.
+        /// Detects and consumes registered string types and prefixed string literals.
         /// </summary>
+        /// <param name="source">The source text being scanned.</param>
         /// <param name="index">The scan offset; advanced past the literal when detected.</param>
         /// <param name="kind">Receives the string or character token kind when detected.</param>
         /// <returns><see langword="true"/> if a string or character literal starts at <paramref name="index"/>.</returns>
-        private bool TryReadString(ref int index, out TokenKind kind)
+        private bool TryReadString(ReadOnlySpan<char> source, ref int index, out TokenKind kind)
         {
-            var source = _source;
             var length = source.Length;
-            var c = source[index];
+            var prefixes = _syntax.StringPrefixes;
 
-            if (c == '\'')
+            for (var ruleIndex = 0; ruleIndex < prefixes.Length; ruleIndex++)
             {
-                index++;
-
-                while (index < length)
+                var rule = prefixes[ruleIndex];
+                if (!StartsWith(source, index, rule.Prefix))
                 {
-                    var ch = source[index];
-
-                    if (ch == '\\')
-                    {
-                        index += index + 1 < length ? 2 : 1;
-                        continue;
-                    }
-
-                    if (ch == '\'')
-                    {
-                        index++;
-                        break;
-                    }
-
-                    if (ch == '\n' || ch == '\r')
-                    {
-                        break;
-                    }
-
-                    index++;
+                    continue;
                 }
 
-                kind = TokenKind.Character;
-                return true;
-            }
+                var contentStart = index + rule.Prefix.Length;
 
-            if (c == '`')
-            {
-                index++;
-
-                while (index < length)
+                if (rule.Reader is not null)
                 {
-                    var ch = source[index];
-
-                    if (ch == '\\')
+                    var customEnd = rule.Reader(source, contentStart);
+                    if (customEnd >= contentStart && customEnd <= length)
                     {
-                        index += index + 1 < length ? 2 : 1;
-                        continue;
-                    }
-
-                    index++;
-
-                    if (ch == '`')
-                    {
-                        break;
+                        index = customEnd;
+                        kind = TokenKind.String;
+                        return true;
                     }
                 }
 
+                index = ScanDelimitedString(source, contentStart, rule.Prefix[^1]);
                 kind = TokenKind.String;
                 return true;
             }
 
-            var verbatim = false;
-            var quoteIndex = index;
-
-            if (c == '"')
-            {
-                quoteIndex = index;
-            }
-            else if (c == '@' || c == '$')
-            {
-                var prefix = index;
-
-                while (prefix < length && (source[prefix] == '@' || source[prefix] == '$'))
-                {
-                    if (source[prefix] == '@')
-                    {
-                        verbatim = true;
-                    }
-
-                    prefix++;
-                }
-
-                if (prefix >= length || source[prefix] != '"')
-                {
-                    kind = default;
-                    return false;
-                }
-
-                quoteIndex = prefix;
-            }
-            else
+            var c = source[index];
+            if (_syntax.StringTypes.AsSpan().IndexOf(c) < 0)
             {
                 kind = default;
                 return false;
             }
 
-            var quoteRun = 0;
-            while (quoteIndex + quoteRun < length && source[quoteIndex + quoteRun] == '"')
+            if (c == '"')
             {
-                quoteRun++;
-            }
-
-            if (quoteRun >= 3)
-            {
-                index = quoteIndex + quoteRun;
-
-                while (index < length)
+                var quoteRun = 0;
+                while (index + quoteRun < length && source[index + quoteRun] == '"')
                 {
-                    if (source[index] == '"')
-                    {
-                        var runStart = index;
-
-                        while (index < length && source[index] == '"')
-                        {
-                            index++;
-                        }
-
-                        if (index - runStart >= quoteRun)
-                        {
-                            index = runStart + quoteRun;
-                            break;
-                        }
-                    }
-                    else
-                    {
-                        index++;
-                    }
+                    quoteRun++;
                 }
 
-                kind = TokenKind.String;
-                return true;
+                if (quoteRun >= 3)
+                {
+                    index = ScanRawString(source, index + quoteRun, quoteRun);
+                    kind = TokenKind.String;
+                    return true;
+                }
             }
 
-            index = quoteIndex + 1;
+            index = ScanDelimitedString(source, index + 1, c);
+            kind = c == '\'' ? TokenKind.Character : TokenKind.String;
+            return true;
+        }
+
+        /// <summary>
+        /// Scans a standard escaped literal until its delimiter or an unescaped line break.
+        /// </summary>
+        /// <param name="source">The source text being scanned.</param>
+        /// <param name="index">The index immediately after the opening delimiter or prefix.</param>
+        /// <param name="delimiter">The closing delimiter character.</param>
+        /// <returns>The exclusive end index of the literal.</returns>
+        private static int ScanDelimitedString(ReadOnlySpan<char> source, int index, char delimiter)
+        {
+            var length = source.Length;
+            var allowNewLines = delimiter == '`';
 
             while (index < length)
             {
                 var ch = source[index];
-
-                if (verbatim)
-                {
-                    if (ch == '"')
-                    {
-                        if (index + 1 < length && source[index + 1] == '"')
-                        {
-                            index += 2;
-                            continue;
-                        }
-
-                        index++;
-                        break;
-                    }
-
-                    index++;
-                    continue;
-                }
 
                 if (ch == '\\')
                 {
@@ -440,13 +370,13 @@ namespace AioMcp.Plugins.CodeIntelligence.Tokenisation
                     continue;
                 }
 
-                if (ch == '"')
+                if (ch == delimiter)
                 {
                     index++;
                     break;
                 }
 
-                if (ch == '\n' || ch == '\r')
+                if (!allowNewLines && (ch == '\n' || ch == '\r'))
                 {
                     break;
                 }
@@ -454,8 +384,56 @@ namespace AioMcp.Plugins.CodeIntelligence.Tokenisation
                 index++;
             }
 
-            kind = TokenKind.String;
-            return true;
+            return index;
+        }
+
+        /// <summary>
+        /// Scans a raw string literal delimited by a run of quotes.
+        /// </summary>
+        /// <param name="source">The source text being scanned.</param>
+        /// <param name="index">The index immediately after the opening quote run.</param>
+        /// <param name="quoteCount">The number of quotes that opened the literal.</param>
+        /// <returns>The exclusive end index of the literal, including its closing quote run.</returns>
+        private static int ScanRawString(ReadOnlySpan<char> source, int index, int quoteCount)
+        {
+            var length = source.Length;
+
+            while (index < length)
+            {
+                if (source[index] == '"')
+                {
+                    var runStart = index;
+                    while (index < length && source[index] == '"')
+                    {
+                        index++;
+                    }
+
+                    if (index - runStart >= quoteCount)
+                    {
+                        return runStart + quoteCount;
+                    }
+                }
+                else
+                {
+                    index++;
+                }
+            }
+
+            return index;
+        }
+
+        /// <summary>
+        /// Checks whether <paramref name="source"/> contains <paramref name="value"/> at an offset.
+        /// </summary>
+        /// <param name="source">The source text being scanned.</param>
+        /// <param name="index">The zero-based offset to test.</param>
+        /// <param name="value">The text to compare.</param>
+        /// <returns><see langword="true"/> when the text matches exactly at <paramref name="index"/>.</returns>
+        private static bool StartsWith(ReadOnlySpan<char> source, int index, string value)
+        {
+            var valueSpan = value.AsSpan();
+            return index + valueSpan.Length <= source.Length
+                && source.Slice(index, valueSpan.Length).SequenceEqual(valueSpan);
         }
 
         /// <summary>

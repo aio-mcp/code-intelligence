@@ -1,0 +1,33 @@
+---
+layout: default
+---
+<div class="container docs-layout">
+  <aside class="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-group">
+      <div class="sidebar-heading">Guide</div>
+      <a href="{{ '/' | relative_url }}" {% if page.url == "/" %}class="active" aria-current="page"{% endif %}>Introduction</a>
+      <a href="{{ '/language-support/' | relative_url }}" {% if page.url == "/language-support/" %}class="active" aria-current="page"{% endif %}>Adding Language Support</a>
+      <a href="{{ '/tokenisation/' | relative_url }}" {% if page.url == "/tokenisation/" %}class="active" aria-current="page"{% endif %}>Tokenisation</a>
+      <a href="{{ '/development/' | relative_url }}" {% if page.url == "/development/" %}class="active" aria-current="page"{% endif %}>Development &amp; Testing</a>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-heading">AIO MCP</div>
+      <a href="https://aio-mcp.github.io/core/" target="_blank" rel="noopener">Documentation ↗</a>
+      <a href="https://aio-mcp.github.io/core/plugins/" target="_blank" rel="noopener">Building Plugins ↗</a>
+      <a href="https://aio-mcp.github.io/core/plugins/recipes/" target="_blank" rel="noopener">Plugin Recipes ↗</a>
+      <a href="https://www.nuget.org/packages/AIO.Sdk" target="_blank" rel="noopener">AIO.Sdk on NuGet ↗</a>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-heading">Links</div>
+      <a href="https://github.com/aio-plugins/codeintelligence" target="_blank" rel="noopener">GitHub Repository ↗</a>
+      <a href="https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence" target="_blank" rel="noopener">Plugin on NuGet ↗</a>
+      <a href="https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence.Sdk" target="_blank" rel="noopener">Code Intelligence SDK ↗</a>
+    </div>
+  </aside>
+
+  <article class="docs-content">
+    {{ content }}
+  </article>
+</div>
