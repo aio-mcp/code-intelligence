@@ -5,6 +5,11 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>AioMcp.Plugins.CodeIntelligence</RootNamespace>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Sdk\Source\AioMcp.Plugins.CodeIntelligence.Sdk.csproj" />
+    </ItemGroup>
 
 </Project>
