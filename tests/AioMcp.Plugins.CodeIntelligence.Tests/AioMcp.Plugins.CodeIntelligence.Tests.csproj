@@ -16,6 +16,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\modules\AioPlugin\Source\AioMcp.Plugins.CodeIntelligence.csproj" />
+        <ProjectReference Include="..\..\modules\FrameworkSdk\Source\AioMcp.Plugins.CodeIntelligence.Framework.Sdk.csproj" />
     </ItemGroup>
 
 </Project>

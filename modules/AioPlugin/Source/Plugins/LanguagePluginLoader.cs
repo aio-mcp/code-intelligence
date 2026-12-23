@@ -7,7 +7,9 @@ using AioMcp.Plugins.CodeIntelligence.Sdk.Files;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Grammar;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Syntax;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Events;
+using AioMcp.Plugins.CodeIntelligence.Sdk.Frameworks;
 using AioMcp.Plugins.CodeIntelligence.Syntax;
+using AioMcp.Plugins.CodeIntelligence.Frameworks;
 
 namespace AioMcp.Plugins.CodeIntelligence.Plugins
 {
@@ -399,7 +401,8 @@ namespace AioMcp.Plugins.CodeIntelligence.Plugins
                     if (!typeof(ISyntaxContributor).IsAssignableFrom(type) &&
                         !typeof(IGrammarContributor).IsAssignableFrom(type) &&
                         !typeof(IFileExtensionHandler).IsAssignableFrom(type) &&
-                        !typeof(ICodeIntelligenceEventContributor).IsAssignableFrom(type))
+                        !typeof(ICodeIntelligenceEventContributor).IsAssignableFrom(type) &&
+                        !typeof(IFrameworkContributor).IsAssignableFrom(type))
                     {
                         continue;
                     }
@@ -439,6 +442,11 @@ namespace AioMcp.Plugins.CodeIntelligence.Plugins
                         else if (instance is IFileExtensionHandler handler)
                         {
                             GrammarRuntime.RegisterFileHandler(handler);
+                        }
+
+                        if (instance is IFrameworkContributor frameworkContributor)
+                        {
+                            FrameworkRuntime.Register(frameworkContributor);
                         }
 
                         RegisterEvents(instance, events, logger);

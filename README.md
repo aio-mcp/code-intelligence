@@ -26,6 +26,7 @@ The tokeniser lives inside the plugin and stays hidden from plugin authors. Lang
 |---|---|---|
 | [**AioMcp.Plugins.CodeIntelligence**](https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence) | AIO MCP plugin | The code intelligence plugin: tokenisation capability, hidden tokeniser, syntax rule snapshots and range/pagination support. |
 | [**AioMcp.Plugins.CodeIntelligence.Sdk**](https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence.Sdk) | Library | Public contracts for language plugins: `ISyntaxContributor`, `ISyntaxRegistration`, `CustomStringReader` and `TokenKind`. |
+| [**AioMcp.Plugins.CodeIntelligence.Framework.Sdk**](https://www.nuget.org/packages/AioMcp.Plugins.CodeIntelligence.Framework.Sdk) | Library | Public contracts for framework plugins: `IFrameworkContributor`, framework knowledge/engineering standards, detection rules, skills and capabilities registered through `builder.AddFramework(...)`. |
 
 Language plugins reference the SDK while building:
 
@@ -55,7 +56,9 @@ aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence.CSharp@1.1.0 --grant --tru
 
 - **Non-allocating tokeniser** — scans `ReadOnlySpan<char>` source into compact 8-byte tokens without heap allocations on the hot path.
 - **String and comment aware** — strings, line comments, block comments and documentation comments are consumed before identifiers, so keyword-like text inside them is never keywordised.
-- **Language support SDK** — plugins register exact keywords to `TokenKind` values, string delimiters, custom prefixed string readers and comment rules.
+- **Language support SDK** — plugins register exact keywords to `TokenKind` values, string delimiters, custom prefixed string readers, comment rules, declarative grammar rules and file extension handlers.
+- **Framework SDK** — framework plugins implement `IFrameworkContributor` to contribute detection rules, framework knowledge and engineering standards, skills and capabilities (for example React component creation); `builder.AddFramework(contributor)` publishes the framework category, skills and capabilities, while project profiles and `codeintelligence.framework.knowledge` surface detected frameworks, standards and recommended skills.
+- **LLM plugin-authoring guidance** — `codeintelligence.plugin.authoring` plus the just-in-time `codeintelligence-plugin-authoring` and `codeintelligence-framework-authoring` skills explain the complete public API and testing workflow, and enforce that plugins never introduce custom tokenisers, lexers, AST parsers, edit engines or framework parsers; missing SDK functionality must be reported to the user.
 - **Broad syntax support** — standard strings, template/backtick strings, verbatim/raw/prefixed strings, custom block comments and custom string-reader delegates.
 - **Range and pagination** — models can request character ranges and token pages with absolute file offsets, and narrow follow-up calls using returned token positions.
 - **Authoritative coding ownership** — declares CodeIntelligence as the primary coding interface through capability/category metadata and a `codeintelligence.project.profile` context provider that supplies ownership guidance plus the detected language/technology stack (frameworks, runtime/SDK versions, build systems, project files and conventions) to AIO MCP workflow gates.

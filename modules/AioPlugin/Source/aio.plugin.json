@@ -1,8 +1,8 @@
 {
   "id": "aio.code-intelligence",
   "name": "AIO Code Intelligence",
-  "version": "1.2.0",
-  "description": "Authoritative coding interface and language infrastructure for AIO Code Intelligence: tokenisation, grammar AST, symbol search/read/context, targeted editing and project technology-stack profiling.",
+  "version": "1.3.0",
+  "description": "Authoritative coding interface and language/framework infrastructure for AIO Code Intelligence: tokenisation, grammar AST, symbol search/read/context, targeted editing, project technology-stack profiling, framework knowledge/capability SDK and LLM plugin-authoring guidance.",
   "publisher": "aio-plugins",
   "sdkVersion": "1.0.0",
   "entryAssembly": "AioMcp.Plugins.CodeIntelligence.dll",
@@ -13,14 +13,21 @@
   ],
   "contributions": {
     "categories": [
-      "codeintelligence"
+      "codeintelligence",
+      "codeintelligence.plugin-authoring"
     ],
     "capabilities": [
       "codeintelligence.file.tokens",
       "codeintelligence.symbol.search",
       "codeintelligence.symbol.read",
       "codeintelligence.symbol.context",
-      "codeintelligence.code.edit"
+      "codeintelligence.code.edit",
+      "codeintelligence.plugin.authoring",
+      "codeintelligence.framework.knowledge"
+    ],
+    "skills": [
+      "codeintelligence-plugin-authoring",
+      "codeintelligence-framework-authoring"
     ]
   }
 }

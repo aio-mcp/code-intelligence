@@ -4,7 +4,9 @@ using System.Xml.Linq;
 using AIO.Sdk;
 using AIO.Sdk.Context;
 using AioMcp.Plugins.CodeIntelligence.Files;
+using AioMcp.Plugins.CodeIntelligence.Frameworks;
 using AioMcp.Plugins.CodeIntelligence.Plugins;
+using AioMcp.Plugins.CodeIntelligence.Sdk.Frameworks;
 
 namespace AioMcp.Plugins.CodeIntelligence.Profiles
 {
@@ -145,6 +147,41 @@ namespace AioMcp.Plugins.CodeIntelligence.Profiles
                 }
             }
 
+            var detectedFrameworks = FrameworkRuntime.Detect(rootPath);
+            var frameworkContributions = new JsonArray();
+            var recommendedSkills = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in detectedFrameworks)
+            {
+                frameworks.Add(entry.Descriptor.Id);
+                var skillIds = entry.Skills.Select(skill => skill.Id).ToList();
+                var capabilityIds = entry.Capabilities
+                    .Select(capability => capability.Descriptor?.Id)
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .Select(id => id!)
+                    .ToList();
+                foreach (var skill in skillIds.Concat(entry.Descriptor.RecommendedSkills ?? []))
+                {
+                    if (!string.IsNullOrWhiteSpace(skill))
+                    {
+                        recommendedSkills.Add(skill);
+                    }
+                }
+
+                frameworkContributions.Add(new JsonObject
+                {
+                    ["id"] = entry.Descriptor.Id,
+                    ["name"] = entry.Descriptor.Name,
+                    ["description"] = entry.Descriptor.Description,
+                    ["ecosystem"] = entry.Descriptor.Ecosystem,
+                    ["languages"] = ToArray(entry.Descriptor.Languages ?? []),
+                    ["skills"] = ToArray(skillIds),
+                    ["capabilities"] = ToArray(capabilityIds),
+                    ["recommendedSkills"] = ToArray((entry.Descriptor.RecommendedSkills ?? []).Concat(skillIds)),
+                    ["knowledgeCount"] = entry.Knowledge.Count,
+                    ["standardCount"] = entry.Knowledge.Count(item => item.Kind == FrameworkKnowledgeKind.Standard)
+                });
+            }
+
             var languageArray = new JsonArray();
             foreach (var (id, count) in languages
                          .OrderByDescending(pair => pair.Value.FileCount)
@@ -191,8 +228,12 @@ namespace AioMcp.Plugins.CodeIntelligence.Profiles
                         "Use generic tools only for builds/tests/scripts or after confirming no AIO-MCP capability exists; report material limitations."),
                     ["mandatoryWorkflow"] = new JsonArray(
                         "Use prepare_task/get_project_context to establish the actual technology stack.",
-                        "Discover and load relevant skills during research before planning.",
-                        "Respect AIO-MCP stage gates and record check_in evidence.")
+                        "Search for relevant skills when the current stage or task needs specialist guidance, and load only the skills you will actually use at that stage; do not preload every matching skill.",
+                        "Respect AIO-MCP stage gates and record check_in evidence."),
+                    ["skillLoading"] = new JsonArray(
+                        "Load skills just-in-time at the stage where they are needed; do not load skills for later stages or unrelated frameworks.",
+                        "Use search_skills with the current task, language or framework, then load only the focused skill(s) you will use.",
+                        "When a framework is detected, load its framework skill only when working on that framework's code, standards or capabilities.")
                 },
                 ["languageStack"] = new JsonObject
                 {
@@ -202,6 +243,8 @@ namespace AioMcp.Plugins.CodeIntelligence.Profiles
                     ["sourceFileCount"] = sourceFileCount,
                     ["registeredFilePatterns"] = ToArray(FileExtensionRuntime.GetSupportedPatterns()),
                     ["frameworks"] = ToArray(frameworks),
+                    ["frameworkContributions"] = frameworkContributions,
+                    ["recommendedSkills"] = ToArray(recommendedSkills),
                     ["runtimeAndSdk"] = ToArray(runtimeAndSdk),
                     ["buildSystems"] = ToArray(buildSystems),
                     ["projectFiles"] = ToArray(projectFiles),
