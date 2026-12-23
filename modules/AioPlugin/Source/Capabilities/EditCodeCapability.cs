@@ -1,9 +1,11 @@
 using System.Text.Json.Nodes;
 using AIO.Sdk;
 using AIO.Sdk.Capabilities;
+using AioMcp.Plugins.CodeIntelligence.Events;
 using AioMcp.Plugins.CodeIntelligence.Files;
 using AioMcp.Plugins.CodeIntelligence.Symbols;
 using AioMcp.Plugins.CodeIntelligence.Plugins;
+using AioMcp.Plugins.CodeIntelligence.Sdk.Events;
 
 namespace AioMcp.Plugins.CodeIntelligence.Capabilities
 {
@@ -159,6 +161,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                 }
 
                 var dryRun = CapabilityJson.GetOptionalBool(invocation.Arguments, "dry_run", false);
+                JsonObject editResult;
                 switch (operation)
                 {
                     case "rename_symbol":
@@ -170,8 +173,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                     {
                         var name = RequireName(invocation, "name", "old_name");
                         var newName = CapabilityJson.GetRequiredString(invocation.Arguments, "new_name");
-                        return CapabilityResult.Ok(await SymbolEditService.RenameAsync(
-                            rootPath, absolutePath, relativePath, name, newName, kindMask, dryRun, cancellationToken));
+                        editResult = await SymbolEditService.RenameAsync(
+                            rootPath, absolutePath, relativePath, name, newName, kindMask, dryRun, cancellationToken);
+                        break;
                     }
 
                     case "add_method":
@@ -179,8 +183,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                     {
                         var className = RequireOptionalOrNamed(invocation, "class_name", "name");
                         var source = CapabilityJson.GetRequiredString(invocation.Arguments, "source");
-                        return CapabilityResult.Ok(await SymbolEditService.AddMethodAsync(
-                            rootPath, absolutePath, relativePath, className, source, dryRun, cancellationToken));
+                        editResult = await SymbolEditService.AddMethodAsync(
+                            rootPath, absolutePath, relativePath, className, source, dryRun, cancellationToken);
+                        break;
                     }
 
                     case "get_parameters":
@@ -188,8 +193,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                     case "list_parameters":
                     {
                         var name = RequireName(invocation, "name", null);
-                        return CapabilityResult.Ok(await SymbolEditService.GetParametersAsync(
-                            rootPath, absolutePath, relativePath, name, kindMask, cancellationToken));
+                        editResult = await SymbolEditService.GetParametersAsync(
+                            rootPath, absolutePath, relativePath, name, kindMask, cancellationToken);
+                        break;
                     }
 
                     case "add_parameter":
@@ -198,8 +204,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                         var name = RequireName(invocation, "name", null);
                         var parameter = CapabilityJson.GetRequiredString(invocation.Arguments, "parameter");
                         var index = CapabilityJson.GetOptionalInt(invocation.Arguments, "index");
-                        return CapabilityResult.Ok(await SymbolEditService.AddParameterAsync(
-                            rootPath, absolutePath, relativePath, name, parameter, index, kindMask, dryRun, cancellationToken));
+                        editResult = await SymbolEditService.AddParameterAsync(
+                            rootPath, absolutePath, relativePath, name, parameter, index, kindMask, dryRun, cancellationToken);
+                        break;
                     }
 
                     case "rename_parameter":
@@ -208,8 +215,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                         var parameter = CapabilityJson.GetOptionalString(invocation.Arguments, "parameter");
                         var index = CapabilityJson.GetOptionalInt(invocation.Arguments, "index");
                         var newName = CapabilityJson.GetRequiredString(invocation.Arguments, "new_name");
-                        return CapabilityResult.Ok(await SymbolEditService.RenameParameterAsync(
-                            rootPath, absolutePath, relativePath, name, parameter, index, newName, kindMask, dryRun, cancellationToken));
+                        editResult = await SymbolEditService.RenameParameterAsync(
+                            rootPath, absolutePath, relativePath, name, parameter, index, newName, kindMask, dryRun, cancellationToken);
+                        break;
                     }
 
                     case "edit_parameter":
@@ -220,8 +228,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                         var index = CapabilityJson.GetOptionalInt(invocation.Arguments, "index");
                         var replacement = CapabilityJson.GetOptionalString(invocation.Arguments, "replacement");
                         var newName = CapabilityJson.GetOptionalString(invocation.Arguments, "new_name");
-                        return CapabilityResult.Ok(await SymbolEditService.EditParameterAsync(
-                            rootPath, absolutePath, relativePath, name, parameter, index, replacement, newName, kindMask, dryRun, cancellationToken));
+                        editResult = await SymbolEditService.EditParameterAsync(
+                            rootPath, absolutePath, relativePath, name, parameter, index, replacement, newName, kindMask, dryRun, cancellationToken);
+                        break;
                     }
 
                     case "delete_parameter":
@@ -230,8 +239,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                         var name = RequireName(invocation, "name", null);
                         var parameter = CapabilityJson.GetOptionalString(invocation.Arguments, "parameter");
                         var index = CapabilityJson.GetOptionalInt(invocation.Arguments, "index");
-                        return CapabilityResult.Ok(await SymbolEditService.DeleteParameterAsync(
-                            rootPath, absolutePath, relativePath, name, parameter, index, kindMask, dryRun, cancellationToken));
+                        editResult = await SymbolEditService.DeleteParameterAsync(
+                            rootPath, absolutePath, relativePath, name, parameter, index, kindMask, dryRun, cancellationToken);
+                        break;
                     }
 
                     case "replace_symbol":
@@ -245,8 +255,9 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                         var name = RequireName(invocation, "name", null);
                         var source = CapabilityJson.GetRequiredString(invocation.Arguments, "source");
                         var includeComment = CapabilityJson.GetOptionalBool(invocation.Arguments, "include_comment", false);
-                        return CapabilityResult.Ok(await SymbolEditService.ReplaceSymbolAsync(
-                            rootPath, absolutePath, relativePath, name, source, kindMask, includeComment, dryRun, cancellationToken));
+                        editResult = await SymbolEditService.ReplaceSymbolAsync(
+                            rootPath, absolutePath, relativePath, name, source, kindMask, includeComment, dryRun, cancellationToken);
+                        break;
                     }
 
                     default:
@@ -254,6 +265,33 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                             $"Unknown edit operation '{operation}'.",
                             "invalid_arguments");
                 }
+
+                if (!dryRun && editResult["changed"]?.GetValue<bool>() == true)
+                {
+                    var notices = await DispatchEditEventsAsync(invocation, rootPath, operation, editResult, cancellationToken);
+                    if (notices.Count > 0)
+                    {
+                        var noticesJson = new JsonArray();
+                        foreach (var notice in notices)
+                        {
+                            var item = new JsonObject
+                            {
+                                ["message"] = notice.Message,
+                                ["severity"] = notice.Severity
+                            };
+                            if (!string.IsNullOrWhiteSpace(notice.Code))
+                            {
+                                item["code"] = notice.Code;
+                            }
+
+                            noticesJson.Add(item);
+                        }
+
+                        editResult["notices"] = noticesJson;
+                    }
+                }
+
+                return CapabilityResult.Ok(editResult);
             }
             catch (SymbolEditException ex)
             {
@@ -263,6 +301,65 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             {
                 return CapabilityResult.Fail(ex.Message, "invalid_arguments");
             }
+        }
+
+        private static async Task<List<CodeNotice>> DispatchEditEventsAsync(
+            CapabilityInvocation invocation,
+            string rootPath,
+            string operation,
+            JsonObject editResult,
+            CancellationToken cancellationToken)
+        {
+            var files = new List<string>();
+            if (editResult["filesChanged"] is JsonArray changedFiles)
+            {
+                foreach (var item in changedFiles)
+                {
+                    if (item is JsonValue value && value.TryGetValue<string>(out var changedPath) &&
+                        !string.IsNullOrWhiteSpace(changedPath))
+                    {
+                        files.Add(changedPath);
+                    }
+                }
+            }
+
+            if (files.Count == 0 &&
+                editResult["path"] is JsonValue pathValue &&
+                pathValue.TryGetValue<string>(out var resultPath) &&
+                !string.IsNullOrWhiteSpace(resultPath))
+            {
+                files.Add(resultPath);
+            }
+
+            var notices = new List<CodeNotice>();
+            foreach (var relativePath in files.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var absolutePath = Path.Combine(rootPath, relativePath.Replace('/', Path.DirectorySeparatorChar));
+                string? content = null;
+                try
+                {
+                    if (File.Exists(absolutePath))
+                    {
+                        content = await File.ReadAllTextAsync(absolutePath, cancellationToken);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                }
+
+                var response = await CodeIntelligenceEventDispatcher.DispatchFileEditAsync(
+                    invocation.Services,
+                    relativePath,
+                    absolutePath,
+                    operation,
+                    content,
+                    null,
+                    cancellationToken);
+                notices.AddRange(response.Notices);
+            }
+
+            return notices;
         }
 
         private static string RequireName(CapabilityInvocation invocation, string primary, string? fallback)

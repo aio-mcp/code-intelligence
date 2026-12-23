@@ -174,7 +174,28 @@ The language contributor contract is intentionally small. The current repository
 
 Language and file plugins should also advertise the files they can handle by implementing `IFileExtensionHandler` from `AioMcp.Plugins.CodeIntelligence.Sdk.Files`. Its `GetSupportedExtensions()` method returns extension or wildcard patterns such as `.cs`, `*.csx`, `*.hpp` or `*`. A contributor implementing both interfaces is registered for both grammar parsing and file-handler matching. Edit and single-file symbol capabilities use these handlers to decide which plugin can handle a file; when none matches, they return actionable guidance instead of editing blindly. See [Editing]({{ '/editing/' | relative_url }}) for the full edit capability and handler guidance.
 
-## Testing language plugins locally without NuGet
+## Events
+
+Language plugins subscribe to file events through `ICodeIntelligenceEventContributor` and the `ICodeIntelligenceEvents` surface supplied by the Code Intelligence core plugin. This keeps the language SDK independent of `AIO.Sdk` while the core plugin bridges events over the host's shared MCP event bus.
+
+```csharp
+using AioMcp.Plugins.CodeIntelligence.Sdk.Events;
+
+public sealed class CSharpEditNotices : ICodeIntelligenceEventContributor
+{
+    public void RegisterEvents(ICodeIntelligenceEvents events)
+    {
+        events.On("file:csharp:edit", (file, response) =>
+        {
+            response.Notice("Do not swallow silent exceptions");
+        });
+    }
+}
+```
+
+Event names follow `file:{language}:{operation}`. Language modules expose their language id through `ILanguageFileExtensionHandler`, and `CodeFileEvents.Edit("csharp")` builds the standard `file:csharp:edit` name. Handlers receive `CodeFileEvent` with path, language, operation and post-edit content; notices added with `response.Notice(...)` are attached to the capability result under `notices`. Handler failures are logged and isolated so one contributor cannot break an edit. The language plugin loader discovers and registers event contributors alongside syntax, grammar and file extension contributors.
+
+## Testing local plugins without NuGet
 
 Code Intelligence can load local language plugin projects without installing or publishing them to NuGet. Point `CODE_INTELLIGENCE_LOCAL_PLUGINS` at one or more plugin paths (separated by the platform path separator):
 

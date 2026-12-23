@@ -7,7 +7,7 @@
         <RootNamespace>AioMcp.Plugins.CodeIntelligence.Sdk</RootNamespace>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <PackageId>AioMcp.Plugins.CodeIntelligence.Sdk</PackageId>
-        <Version>1.0.2</Version>
+        <Version>1.1.0</Version>
         <Title>AIO Code Intelligence SDK</Title>
         <Description>Public SDK for contributing language syntax support, keywords, strings and comments to the AIO Code Intelligence tokeniser.</Description>
         <Authors>aio-mcp</Authors>

@@ -6,6 +6,7 @@ using AioMcp.Plugins.CodeIntelligence.Grammar;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Files;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Grammar;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Syntax;
+using AioMcp.Plugins.CodeIntelligence.Sdk.Events;
 using AioMcp.Plugins.CodeIntelligence.Syntax;
 
 namespace AioMcp.Plugins.CodeIntelligence.Plugins
@@ -31,8 +32,40 @@ namespace AioMcp.Plugins.CodeIntelligence.Plugins
         private static readonly HashSet<string> ProbeDirectories = new(StringComparer.OrdinalIgnoreCase);
         private static readonly List<string> ConfiguredPaths = [];
         private static readonly List<object> Instances = [];
+        private static readonly HashSet<ICodeIntelligenceEventContributor> RegisteredEventContributors = [];
+        private static ICodeIntelligenceEvents? s_events;
         private static string s_projectRoot = "";
         private static bool s_resolverInstalled;
+
+        /// <summary>
+        /// Sets the Code Intelligence event surface passed to language plugin event contributors.
+        /// </summary>
+        /// <param name="events">The event bridge supplied by the core plugin, or null to clear it.</param>
+        internal static void SetEvents(ICodeIntelligenceEvents? events)
+        {
+            List<ICodeIntelligenceEventContributor> existing;
+            lock (Gate)
+            {
+                if (ReferenceEquals(s_events, events))
+                {
+                    return;
+                }
+
+                s_events = events;
+                RegisteredEventContributors.Clear();
+                existing = Instances.OfType<ICodeIntelligenceEventContributor>().ToList();
+            }
+
+            if (events is null)
+            {
+                return;
+            }
+
+            foreach (var contributor in existing)
+            {
+                RegisterEvents(contributor, events, null);
+            }
+        }
 
         /// <summary>Sets configured local language plugin paths.</summary>
         /// <param name="paths">Absolute or project-relative plugin/project/output paths.</param>
@@ -365,7 +398,8 @@ namespace AioMcp.Plugins.CodeIntelligence.Plugins
 
                     if (!typeof(ISyntaxContributor).IsAssignableFrom(type) &&
                         !typeof(IGrammarContributor).IsAssignableFrom(type) &&
-                        !typeof(IFileExtensionHandler).IsAssignableFrom(type))
+                        !typeof(IFileExtensionHandler).IsAssignableFrom(type) &&
+                        !typeof(ICodeIntelligenceEventContributor).IsAssignableFrom(type))
                     {
                         continue;
                     }
@@ -386,9 +420,11 @@ namespace AioMcp.Plugins.CodeIntelligence.Plugins
                             continue;
                         }
 
+                        ICodeIntelligenceEvents? events;
                         lock (Gate)
                         {
                             Instances.Add(instance);
+                            events = s_events;
                         }
 
                         if (instance is ISyntaxContributor syntax)
@@ -404,12 +440,42 @@ namespace AioMcp.Plugins.CodeIntelligence.Plugins
                         {
                             GrammarRuntime.RegisterFileHandler(handler);
                         }
+
+                        RegisterEvents(instance, events, logger);
                     }
                     catch (Exception ex) when (ex is not OutOfMemoryException)
                     {
                         logger?.Warn($"Failed to activate language plugin type '{type.FullName}': {ex.Message}");
                     }
                 }
+            }
+        }
+
+        private static void RegisterEvents(
+            object instance,
+            ICodeIntelligenceEvents? events,
+            IPluginLogger? logger)
+        {
+            if (events is null || instance is not ICodeIntelligenceEventContributor contributor)
+            {
+                return;
+            }
+
+            lock (Gate)
+            {
+                if (!RegisteredEventContributors.Add(contributor))
+                {
+                    return;
+                }
+            }
+
+            try
+            {
+                contributor.RegisterEvents(events);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger?.Warn($"Failed to register events for language plugin type '{instance.GetType().FullName}': {ex.Message}");
             }
         }
     }

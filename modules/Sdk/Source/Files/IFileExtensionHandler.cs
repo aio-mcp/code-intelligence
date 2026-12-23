@@ -29,4 +29,25 @@ namespace AioMcp.Plugins.CodeIntelligence.Sdk.Files
         /// <returns>A list of extension/pattern strings such as <c>.cs</c>, <c>*.cs</c> or <c>*</c>.</returns>
         IReadOnlyList<string> GetSupportedExtensions();
     }
+
+    /// <summary>
+    /// Optional companion interface for file extension handlers that expose a stable language
+    /// identifier used when publishing language-specific events such as <c>file:csharp:edit</c>.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// public sealed class CSharpFileExtensionHandler : ILanguageFileExtensionHandler
+    /// {
+    ///     public string LanguageId =&gt; "csharp";
+    ///     public IReadOnlyList&lt;string&gt; GetSupportedExtensions() =&gt; [".cs", ".csx"];
+    /// }
+    /// </code>
+    /// </example>
+    public interface ILanguageFileExtensionHandler : IFileExtensionHandler
+    {
+        /// <summary>
+        /// Gets the stable language identifier, such as <c>csharp</c>, used in event names.
+        /// </summary>
+        string LanguageId { get; }
+    }
 }

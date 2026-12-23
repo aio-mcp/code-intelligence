@@ -1,8 +1,9 @@
 using System.Text.Json;
 using AIO.Sdk;
-using AioMcp.Plugins.CodeIntelligence.Plugins;
 using AIO.Sdk.Categories;
 using AioMcp.Plugins.CodeIntelligence.Capabilities;
+using AioMcp.Plugins.CodeIntelligence.Events;
+using AioMcp.Plugins.CodeIntelligence.Plugins;
 
 namespace AioMcp.Plugins.CodeIntelligence
 {
@@ -23,6 +24,8 @@ namespace AioMcp.Plugins.CodeIntelligence
     /// </example>
     public sealed class CodeIntelligencePlugin : IAioPlugin, IAioPluginLifecycle
     {
+        private CodeIntelligenceEvents? _events;
+
         /// <summary>
         /// Loads configured local language plugin paths and scans already loaded assemblies for
         /// code intelligence language contributors.
@@ -32,6 +35,10 @@ namespace AioMcp.Plugins.CodeIntelligence
         /// <returns>A completed task.</returns>
         public Task InitializeAsync(IPluginContext context, CancellationToken cancellationToken)
         {
+            _events?.Dispose();
+            _events = new CodeIntelligenceEvents(context.Events, context.Logger);
+            LanguagePluginLoader.SetEvents(_events);
+
             var paths = new List<string>();
             if (context.Configuration.ValueKind == JsonValueKind.Object)
             {
@@ -53,10 +60,16 @@ namespace AioMcp.Plugins.CodeIntelligence
             return Task.CompletedTask;
         }
 
-        /// <summary>Completes plugin deactivation.</summary>
+        /// <summary>Releases event subscriptions during plugin deactivation.</summary>
         /// <param name="cancellationToken">Cancellation token for deactivation.</param>
         /// <returns>A completed task.</returns>
-        public Task DeactivateAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task DeactivateAsync(CancellationToken cancellationToken)
+        {
+            _events?.Dispose();
+            _events = null;
+            LanguagePluginLoader.SetEvents(null);
+            return Task.CompletedTask;
+        }
 
         private static void ReadConfiguredPaths(JsonElement configuration, List<string> paths, string propertyName)
         {

@@ -86,6 +86,24 @@ namespace AioMcp.Plugins.CodeIntelligence.Files
         internal static bool IsHandled(string path) => FindHandler(path) is not null;
 
         /// <summary>
+        /// Gets the language identifier used in Code Intelligence event names for a file.
+        /// </summary>
+        /// <param name="path">The project-relative file path.</param>
+        /// <returns>The handler's declared language id, or the lowercase extension fallback.</returns>
+        internal static string GetLanguageId(string path)
+        {
+            var handler = FindHandler(path);
+            if (handler is ILanguageFileExtensionHandler languageHandler &&
+                !string.IsNullOrWhiteSpace(languageHandler.LanguageId))
+            {
+                return languageHandler.LanguageId.Trim().ToLowerInvariant();
+            }
+
+            var extension = Path.GetExtension(path).TrimStart('.');
+            return string.IsNullOrWhiteSpace(extension) ? "unknown" : extension.ToLowerInvariant();
+        }
+
+        /// <summary>
         /// Builds a user-facing message explaining that no registered module handles a file type.
         /// </summary>
         /// <param name="path">The unsupported file path.</param>

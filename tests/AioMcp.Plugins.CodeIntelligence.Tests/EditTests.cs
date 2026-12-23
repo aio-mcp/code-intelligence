@@ -209,8 +209,10 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
             Assert.Contains("Would you like", result.Error);
         }
 
-        private sealed class TestGrammarContributor : IGrammarContributor, IFileExtensionHandler
+        private sealed class TestGrammarContributor : IGrammarContributor, ILanguageFileExtensionHandler
         {
+            public string LanguageId => "csharp";
+
             public IReadOnlyList<string> GetSupportedExtensions() => ["*.code"];
 
             public void RegisterGrammar(IGrammarEngine engine)
@@ -282,10 +284,10 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
             public void Write(string relativePath, string content) =>
                 File.WriteAllText(Path.Combine(_root, relativePath), content);
 
-            public async Task<CapabilityResult> InvokeAsync(ICapability capability, string json)
+            public async Task<CapabilityResult> InvokeAsync(ICapability capability, string json, AIO.Sdk.Eventing.IEventBus? events = null)
             {
                 using var document = JsonDocument.Parse(json);
-                var services = new TestPluginContext(_root);
+                var services = new TestPluginContext(_root, events);
                 var invocation = new CapabilityInvocation
                 {
                     ExecutionId = "exec_test",
@@ -312,9 +314,10 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
 
         private sealed class TestPluginContext : IPluginContext
         {
-            public TestPluginContext(string root)
+            public TestPluginContext(string root, AIO.Sdk.Eventing.IEventBus? events = null)
             {
                 Project = new TestProject(root);
+                _events = events;
             }
 
             public string PluginId => "aio.code-intelligence";
@@ -322,7 +325,8 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
             public IPluginLogger Logger => null!;
             public IProjectContext Project { get; }
             public JsonElement Configuration => default;
-            public AIO.Sdk.Eventing.IEventBus Events => null!;
+            private readonly AIO.Sdk.Eventing.IEventBus? _events;
+            public AIO.Sdk.Eventing.IEventBus Events => _events!;
             public bool HasPermission(AioPermission permission) => true;
         }
 
@@ -351,6 +355,33 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
 
             public bool IsPathWithinProject(string path) =>
                 Path.GetFullPath(path).StartsWith(RootPath, StringComparison.Ordinal);
+        }
+        /// <summary>Dispatches a C# file edit event and attaches event notices to the edit response.</summary>
+        [Fact]
+        public async Task Edit_dispatches_csharp_file_event_and_attaches_notices()
+        {
+        using var fixture = new EditFixture();
+        var bus = new AIO.Sdk.Eventing.InMemoryEventBus();
+        using var bridge = new AioMcp.Plugins.CodeIntelligence.Events.CodeIntelligenceEvents(bus, null);
+        using var subscription = bridge.On("file:csharp:edit", (file, response) =>
+        {
+        if (file.Path == "sample.code" &&
+        file.Content?.Contains("function sum", StringComparison.Ordinal) == true)
+        {
+        response.Notice("Do not swallow silent exceptions");
+        }
+        });
+
+        var capability = new EditCodeCapability();
+        var result = await fixture.InvokeAsync(
+        capability,
+        """{"operation":"rename_symbol","path":"sample.code","name":"add","new_name":"sum"}""",
+        bus);
+
+        Assert.True(result.Success, result.Error);
+        Assert.NotNull(result.Output!["notices"]);
+        Assert.Equal("Do not swallow silent exceptions",
+        result.Output["notices"]![0]!["message"]!.GetValue<string>());
         }
     }
 }
