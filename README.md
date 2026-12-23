@@ -58,6 +58,7 @@ aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence.CSharp@1.1.0 --grant --tru
 - **Language support SDK** — plugins register exact keywords to `TokenKind` values, string delimiters, custom prefixed string readers and comment rules.
 - **Broad syntax support** — standard strings, template/backtick strings, verbatim/raw/prefixed strings, custom block comments and custom string-reader delegates.
 - **Range and pagination** — models can request character ranges and token pages with absolute file offsets, and narrow follow-up calls using returned token positions.
+- **Authoritative coding ownership** — declares CodeIntelligence as the primary coding interface through capability/category metadata and a `codeintelligence.project.profile` context provider that supplies ownership guidance plus the detected language/technology stack (frameworks, runtime/SDK versions, build systems, project files and conventions) to AIO MCP workflow gates.
 - **Tag-based capability discovery** — exposed as the tagged capability `codeintelligence.file.tokens` (`file.read`, `file.parse`, `tokens`) rather than adding another standalone MCP tool to the list.
 - **No plugin-to-tokeniser leakage** — the tokeniser, keyword registry and syntax snapshots are internal; plugins only implement SDK interfaces.
 

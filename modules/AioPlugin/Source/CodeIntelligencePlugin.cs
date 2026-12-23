@@ -4,6 +4,7 @@ using AIO.Sdk.Categories;
 using AioMcp.Plugins.CodeIntelligence.Capabilities;
 using AioMcp.Plugins.CodeIntelligence.Events;
 using AioMcp.Plugins.CodeIntelligence.Plugins;
+using AioMcp.Plugins.CodeIntelligence.Profiles;
 
 namespace AioMcp.Plugins.CodeIntelligence
 {
@@ -114,13 +115,15 @@ namespace AioMcp.Plugins.CodeIntelligence
         /// </example>
         public void Configure(IPluginBuilder builder)
         {
+            var profileProvider = new CodeIntelligenceProjectProfileProvider();
             builder
                 .AddCategory(new TaskCategoryDescriptor
                 {
                     Id = "codeintelligence",
-                    Name = "Code Intelligence",
-                    Description = "Read, parse and understand source files through lexical analysis and grammar ASTs.",
-                    Tags = ["file.read", "file.parse", "file.write", "tokens", "symbols", "context", "references", "code.search", "code.edit"],
+                    Name = "Code Intelligence — Authoritative Coding Interface",
+                    Description =
+                        "Primary authoritative coding interface for AIO MCP. CodeIntelligence owns coding-project technology-stack identification, source understanding, symbol/reference discovery, diagnostics, navigation and targeted edits. Use its capabilities before generic grep/sed/read/write tools whenever they apply.",
+                    Tags = ["file.read", "file.parse", "file.write", "tokens", "symbols", "context", "references", "code.search", "code.edit", "authoritative", "coding"],
                     Capabilities =
                     [
                         ReadFileTokensCapability.CapabilityId,
@@ -130,6 +133,7 @@ namespace AioMcp.Plugins.CodeIntelligence
                         EditCodeCapability.CapabilityId
                     ]
                 })
+                .AddContextProvider(profileProvider.Describe(), profileProvider.ProvideAsync)
                 .AddCapability<ReadFileTokensCapability>()
                 .AddCapability<SearchSymbolsCapability>()
                 .AddCapability<ReadSymbolCapability>()

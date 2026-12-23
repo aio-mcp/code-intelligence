@@ -50,9 +50,11 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             Id = CapabilityId,
             Name = "Edit Code",
             Description =
+                "AUTHORITATIVE CODE INTELLIGENCE CAPABILITY — primary interface for targeted source modifications. " +
                 "Performs targeted code edits using AST symbols: rename classes/functions/methods with dependency lookup, " +
                 "add methods to containers, inspect/add/edit/rename/delete parameters, and replace full symbol blocks. " +
-                "Requires a registered file extension handler for the target file; returns guidance when none matches.",
+                "Requires a registered file extension handler for the target file; returns guidance when none matches. " +
+                "Prefer this over sed/awk/full-file rewrites for source changes; AIO-MCP blocks mutations until the workflow reaches implementation.",
             Tags = ["file.read", "file.parse", "file.write", "file.edit", "symbols", "code.edit"],
             Categories = ["codeintelligence"],
             Inputs = ["file", "edit"],

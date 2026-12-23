@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using AioMcp.Plugins.CodeIntelligence.Sdk.Files;
 using AioMcp.Plugins.CodeIntelligence.Symbols;
 
@@ -27,6 +29,20 @@ namespace AioMcp.Plugins.CodeIntelligence.Files
                 {
                     return Handlers.Count > 0;
                 }
+            }
+        }
+
+        /// <summary>Returns the distinct file extension/pattern strings advertised by registered handlers.</summary>
+        internal static IReadOnlyList<string> GetSupportedPatterns()
+        {
+            lock (Gate)
+            {
+                return Handlers
+                    .SelectMany(handler => handler.GetSupportedExtensions() ?? [])
+                    .Where(pattern => !string.IsNullOrWhiteSpace(pattern))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(pattern => pattern, StringComparer.Ordinal)
+                    .ToList();
             }
         }
 

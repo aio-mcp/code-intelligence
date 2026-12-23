@@ -26,9 +26,10 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             Id = CapabilityId,
             Name = "Read Symbol Context",
             Description =
+                "AUTHORITATIVE CODE INTELLIGENCE CAPABILITY — primary interface for structural context and references. " +
                 "Returns targeted context for one symbol: declaration with comment, enclosing namespaces/types, " +
                 "sibling members in the same container and identifier references across project files. " +
-                "Use before refactoring or investigating a specific method/type.",
+                "Use before refactoring, investigating a method/type, assessing dependencies or replacing generic grep-based reference discovery.",
             Tags = ["file.read", "file.parse", "symbols", "context", "references", "code.search"],
             Categories = ["codeintelligence"],
             Inputs = ["file", "symbol"],

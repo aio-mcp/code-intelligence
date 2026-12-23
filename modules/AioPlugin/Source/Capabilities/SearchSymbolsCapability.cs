@@ -40,8 +40,10 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             Id = CapabilityId,
             Name = "Search Symbols",
             Description =
+                "AUTHORITATIVE CODE INTELLIGENCE CAPABILITY — primary interface for symbol discovery. " +
                 "Searches declarations extracted from grammar ASTs: functions, methods, procedures, classes, interfaces, structs, enums, records and more. " +
-                "Supports wildcard queries (* and ?), kind filters and project path filters. Requires at least one narrowing filter (query, kind or path).",
+                "Supports wildcard queries (* and ?), kind filters and project path filters. Requires at least one narrowing filter (query, kind or path). " +
+                "Use before generic grep/ripgrep to locate code declarations and navigation targets.",
             Tags = ["file.read", "file.parse", "symbols", "code.search"],
             Categories = ["codeintelligence"],
             Inputs = ["project"],

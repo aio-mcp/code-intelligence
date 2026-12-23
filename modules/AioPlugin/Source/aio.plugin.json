@@ -2,7 +2,7 @@
   "id": "aio.code-intelligence",
   "name": "AIO Code Intelligence",
   "version": "1.1.0",
-  "description": "Code intelligence tokenisation, grammar AST, symbol search/read/context and targeted editing capabilities.",
+  "description": "Authoritative coding interface and language infrastructure for AIO Code Intelligence: tokenisation, grammar AST, symbol search/read/context, targeted editing and project technology-stack profiling.",
   "publisher": "aio-plugins",
   "sdkVersion": "1.0.0",
   "entryAssembly": "AioMcp.Plugins.CodeIntelligence.dll",

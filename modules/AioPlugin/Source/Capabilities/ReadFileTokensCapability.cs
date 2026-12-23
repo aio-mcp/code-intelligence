@@ -54,9 +54,11 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             Id = CapabilityId,
             Name = "Read File Tokens",
             Description =
+                "AUTHORITATIVE CODE INTELLIGENCE CAPABILITY — primary interface for source tokens. " +
                 "Tokenises a project source file into lexical tokens with kind, absolute start/end character offsets, " +
                 "and text. Use start/end to tokenise only a character range of the file and offset/limit to page through " +
-                "tokens. Returned token offsets are absolute file offsets suitable for follow-up range calls.",
+                "tokens. Returned token offsets are absolute file offsets suitable for follow-up range calls. " +
+                "Prefer this over generic cat/read/sed pipelines for understanding source structure.",
             Tags = ["file.read", "file.parse", "tokens"],
             Categories = ["codeintelligence"],
             Inputs = ["file"],

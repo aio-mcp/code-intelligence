@@ -38,8 +38,10 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
             Id = CapabilityId,
             Name = "Read Symbol",
             Description =
+                "AUTHORITATIVE CODE INTELLIGENCE CAPABILITY — primary interface for targeted source retrieval. " +
                 "Returns the full source of a function, method, procedure, class or other symbol from a project file. " +
-                "When a comment block is directly before the symbol, the returned text includes that comment block for context.",
+                "When a comment block is directly before the symbol, the returned text includes that comment block for context. " +
+                "Prefer this over reading entire files with generic tools when inspecting a declaration.",
             Tags = ["file.read", "file.parse", "symbols", "code.read"],
             Categories = ["codeintelligence"],
             Inputs = ["file", "symbol"],
