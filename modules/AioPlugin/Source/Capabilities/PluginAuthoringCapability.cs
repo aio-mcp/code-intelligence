@@ -74,8 +74,7 @@ namespace AioMcp.Plugins.CodeIntelligence.Capabilities
                     "If the public SDK or Code Intelligence host lacks functionality you need, stop and tell the user exactly what is missing and why; do not invent a parser or workaround.",
                     "Load only skills relevant to the current stage and task (just-in-time); do not preload every matching skill."),
                 ["packages"] = new JsonArray(
-                    new JsonObject { ["id"] = "AioMcp.Plugins.CodeIntelligence.Sdk", ["role"] = "Language SDK: ISyntaxContributor, IGrammarContributor, grammar combinators, IFileExtensionHandler, ICodeIntelligenceEvents." },
-                    new JsonObject { ["id"] = "AioMcp.Plugins.CodeIntelligence.Framework.Sdk", ["role"] = "Framework SDK: IFrameworkContributor, framework knowledge/standards, detection rules, skills and capabilities through AddFramework." },
+                    new JsonObject { ["id"] = "AioMcp.Plugins.CodeIntelligence.Sdk", ["role"] = "SDK for language and framework plugins: ISyntaxContributor, IGrammarContributor, grammar combinators, IFileExtensionHandler, ICodeIntelligenceEvents, and Frameworks contracts (IFrameworkContributor, knowledge/standards, detection rules, skills and capabilities through AddFramework)." },
                     new JsonObject { ["id"] = "AIO.Sdk", ["role"] = "AIO MCP plugin contracts: IAioPlugin, IPluginBuilder, ICapability, SkillDescriptor, TaskCategoryDescriptor and descriptors." }),
                 ["contracts"] = new JsonArray(
                     new JsonObject { ["name"] = "IAioPlugin", ["api"] = "Configure(IPluginBuilder builder)", ["purpose"] = "Entry point that registers capabilities, skills, categories, context providers, enrichers, tools and resources." },

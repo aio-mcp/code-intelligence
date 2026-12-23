@@ -111,8 +111,12 @@ namespace AioMcp.Plugins.CodeIntelligence.Tests
 
             var packageIds = output["packages"]!.AsArray().Select(node => node!["id"]!.GetValue<string>()).ToList();
             Assert.Contains("AioMcp.Plugins.CodeIntelligence.Sdk", packageIds);
-            Assert.Contains("AioMcp.Plugins.CodeIntelligence.Framework.Sdk", packageIds);
             Assert.Contains("AIO.Sdk", packageIds);
+            Assert.DoesNotContain("AioMcp.Plugins.CodeIntelligence.Framework.Sdk", packageIds);
+            Assert.Contains(
+                output["packages"]!.AsArray(),
+                node => node!["id"]!.GetValue<string>() == "AioMcp.Plugins.CodeIntelligence.Sdk" &&
+                        node["role"]!.GetValue<string>().Contains("IFrameworkContributor", StringComparison.Ordinal));
 
             var contracts = output["contracts"]!.AsArray().Select(node => node!["name"]!.GetValue<string>()).ToList();
             Assert.Contains("ISyntaxContributor", contracts);

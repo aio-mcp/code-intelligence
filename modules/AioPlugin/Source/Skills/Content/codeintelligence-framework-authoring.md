@@ -5,13 +5,13 @@ Load this skill **only when authoring, modifying or reviewing a framework plugin
 ## Hard rules
 
 - **Do not write framework parsers, JSX/template parsers, AST analysers, source tokenisers or edit engines inside a framework plugin.** Code Intelligence already supplies tokenisation, declarative grammar parsing, symbol search/read/context, targeted edits and project profiling.
-- Contribute only declarative detection rules, framework knowledge/standards, skills and capabilities through `AioMcp.Plugins.CodeIntelligence.Framework.Sdk` and `AIO.Sdk`.
+- Contribute only declarative detection rules, framework knowledge/standards, skills and capabilities through `AioMcp.Plugins.CodeIntelligence.Sdk` (`AioMcp.Plugins.CodeIntelligence.Sdk.Frameworks`) and `AIO.Sdk`.
 - If the Framework SDK or Code Intelligence does not expose something you need, **stop and notify the user** with the missing functionality and why a public SDK extension is required. Never bypass it with a custom parser or hidden internal calls.
 - Load framework skills just-in-time: register skills with descriptions/workflow guidance that say exactly when to load them; do not preload many framework skills. Authoring agents should load only this skill while implementing the framework plugin.
 
-## Framework SDK (`AioMcp.Plugins.CodeIntelligence.Framework.Sdk`)
+## Framework SDK (`AioMcp.Plugins.CodeIntelligence.Sdk` — `Frameworks` namespace)
 
-Reference `AioMcp.Plugins.CodeIntelligence.Framework.Sdk` (which brings `AIO.Sdk`) and add a public parameterless contributor class:
+Reference `AioMcp.Plugins.CodeIntelligence.Sdk` (it brings `AIO.Sdk` and exposes these contracts in `AioMcp.Plugins.CodeIntelligence.Sdk.Frameworks`) and add a public parameterless contributor class:
 
 ```csharp
 using AIO.Sdk;

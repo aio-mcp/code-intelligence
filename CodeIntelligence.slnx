@@ -1,6 +1,5 @@
 <Solution>
   <Project Path="modules\AioPlugin\Source\AioMcp.Plugins.CodeIntelligence.csproj" />
   <Project Path="modules\Sdk\Source\AioMcp.Plugins.CodeIntelligence.Sdk.csproj" />
-  <Project Path="modules\FrameworkSdk\Source\AioMcp.Plugins.CodeIntelligence.Framework.Sdk.csproj" />
   <Project Path="tests\AioMcp.Plugins.CodeIntelligence.Tests\AioMcp.Plugins.CodeIntelligence.Tests.csproj" />
 </Solution>

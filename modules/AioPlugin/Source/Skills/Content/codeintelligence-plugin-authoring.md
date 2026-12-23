@@ -20,8 +20,7 @@ Load this skill **only when the task is to create, extend or review an AIO Code 
 | Package | Purpose |
 |---|---|
 | `AIO.Sdk` (0.0.6) | AIO MCP plugin contracts: `IAioPlugin`, `IPluginBuilder`, `ICapability`, descriptors, skills, categories, context providers, enrichers, tools and resources. |
-| `AioMcp.Plugins.CodeIntelligence.Sdk` | Language SDK: syntax, grammar, file-extension and event contracts. |
-| `AioMcp.Plugins.CodeIntelligence.Framework.Sdk` | Framework SDK: `IFrameworkContributor`, knowledge/standards, detection rules, framework skills and capabilities plus `builder.AddFramework(...)`. |
+| `AioMcp.Plugins.CodeIntelligence.Sdk` | Language and framework SDK: `ISyntaxContributor`, grammar, file-extension and event contracts, plus the framework contracts (`AioMcp.Plugins.CodeIntelligence.Sdk.Frameworks`): `IFrameworkContributor`, knowledge/standards, detection rules, framework skills and capabilities with `builder.AddFramework(...)`. |
 
 Typical plugin repository layout mirrors the sibling modules:
 
@@ -39,7 +38,7 @@ Skills/Content/<skill-id>.md
 tests/AioMcp.Plugins.CodeIntelligence.<Language>.Tests/
 ```
 
-Reference `AIO.Sdk` `0.0.6` and `AioMcp.Plugins.CodeIntelligence.Sdk` (and `Framework.Sdk` for framework plugins). Use `<GenerateDocumentationFile>true</GenerateDocumentationFile>`, embed `Skills/Content/*.md` as resources, copy `aio.plugin.json` to output and pack it under `lib/net10.0`.
+Reference `AIO.Sdk` `0.0.6` and `AioMcp.Plugins.CodeIntelligence.Sdk` (language and framework contracts, including `AioMcp.Plugins.CodeIntelligence.Sdk.Frameworks`). Use `<GenerateDocumentationFile>true</GenerateDocumentationFile>`, embed `Skills/Content/*.md` as resources, copy `aio.plugin.json` to output and pack it under `lib/net10.0`.
 
 `aio.plugin.json` declares `id` (for example `aio.code-intelligence.python`), `name`, `version`, `description`, `publisher`, `sdkVersion` `1.0.0`, `entryAssembly`, `entryType`, `dependencies` with `aio.code-intelligence` (minimum `>=1.2.0` for language APIs, `>=1.3.0` for framework APIs), `permissions` (`FileSystemRead`, `ProcessExecution` when running tools, `FileSystemWrite` only when writing), `contributions.categories`, `contributions.capabilities`, `contributions.skills`.
 

@@ -7,16 +7,21 @@
         <RootNamespace>AioMcp.Plugins.CodeIntelligence.Sdk</RootNamespace>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <PackageId>AioMcp.Plugins.CodeIntelligence.Sdk</PackageId>
-        <Version>1.3.0</Version>
+        <Version>1.3.1</Version>
         <Title>AIO Code Intelligence SDK</Title>
-        <Description>Public SDK for contributing language syntax support, keywords, strings and comments to the AIO Code Intelligence tokeniser.</Description>
+        <Description>Public SDK for contributing language syntax, declarative grammar, file handlers, project events, and framework knowledge, standards, detection, skills and capabilities to AIO Code Intelligence.</Description>
         <Authors>aio-mcp</Authors>
         <Company>aio-mcp</Company>
         <Product>AIO Code Intelligence</Product>
-        <PackageTags>aio;mcp;code-intelligence;tokeniser;syntax;plugins</PackageTags>
+        <PackageTags>aio;mcp;code-intelligence;tokeniser;syntax;grammar;framework;plugin;sdk</PackageTags>
         <RepositoryType>git</RepositoryType>
+        <RepositoryUrl>https://github.com/aio-mcp/codeintelligence</RepositoryUrl>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="AIO.Sdk" Version="0.0.6" />
+    </ItemGroup>
 
     <ItemGroup>
         <None Include="..\..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
