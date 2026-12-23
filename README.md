@@ -40,7 +40,7 @@ Install the plugin once as a global AIO MCP plugin and use it from every project
 ```bash
 dotnet tool install --global AIO.Core
 
-aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.1.0 --grant --trust
+aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.2.0 --grant --trust
 ```
 
 The `aio-mcp` CLI downloads the NuGet package, resolves its dependencies and installs the payload into `~/.aiomcp/extensions/aio.code-intelligence/`. The plugin is loaded automatically for every project.

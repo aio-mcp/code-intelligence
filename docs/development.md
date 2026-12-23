@@ -64,7 +64,7 @@ The runner's `probe` command exercises the tokenisation capability across full t
 Install a published plugin globally into `~/.aiomcp/extensions/`:
 
 ```bash
-aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.1.0 --grant --trust
+aio-mcp install nuget:AioMcp.Plugins.CodeIntelligence@1.2.0 --grant --trust
 ```
 
 The installer downloads the NuGet package, resolves dependencies and copies the payload into the global extensions directory. Omit the version to install the latest published release. The install can be verified with `get_platform_status` through an MCP client or by inspecting plugin diagnostics in `~/.aiomcp/logs/aio.log`.

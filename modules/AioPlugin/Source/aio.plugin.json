@@ -1,7 +1,7 @@
 {
   "id": "aio.code-intelligence",
   "name": "AIO Code Intelligence",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Authoritative coding interface and language infrastructure for AIO Code Intelligence: tokenisation, grammar AST, symbol search/read/context, targeted editing and project technology-stack profiling.",
   "publisher": "aio-plugins",
   "sdkVersion": "1.0.0",
